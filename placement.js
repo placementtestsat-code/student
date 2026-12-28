@@ -730,11 +730,12 @@ const familyArt100={
 function familyCard100(f,i){
  const soon=f==='IELTS',locked=student&&filterFamily&&filterFamily!==f;
  const n=Object.values(sets).filter(s=>s.family===f).length;
+ const label=soon?'เร็ว ๆ นี้':filterFamily===f&&!student&&selections.length?'เลือกแล้ว '+selections.length+' วิชา':n+' วิชา';
  return `<button class="family100" data-a="family" aria-label="${f}" aria-describedby="count100-${i}" aria-pressed="${filterFamily===f}" data-id="${f}" ${soon||locked?'disabled':''}>
  <svg aria-hidden="true" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
  <circle class="halo100" cx="40" cy="40" r="37" stroke="none"/>${familyArt100[f]}
- </svg><span>${f}<small id="count100-${i}">${soon?'เร็ว ๆ นี้':n+' วิชา'}</small></span>
- ${soon?'':'<i aria-hidden="true">'+(filterFamily===f?'✓':'›')+'</i>'}</button>`;
+ </svg><span>${f}<small id="count100-${i}">${label}</small></span>
+ ${filterFamily===f?'<span class="corner102" aria-hidden="true">'+glyph8('M5 12l5 5L19 7',16)+'</span>':''}</button>`;
 }
 let subjectPage=false;
 function validFamily(f){
@@ -785,6 +786,18 @@ window.addEventListener('popstate',()=>{
    renderPicker('');
  }else renderPicker(requested);
 });
+function pickerActions(total){
+ const count=selections.length;
+ const summary=count
+   ? `<button type="button" class="pickSummary" data-a="list96" aria-label="ดูรายการ" title="ดูรายการวิชาที่เลือก" aria-describedby="pickTotal" aria-haspopup="dialog">
+      <span id="pickTotal">เลือกแล้ว ${count} วิชา<small>รวม ${total} นาที</small></span>${glyph8('M6 9l6 6 6-6',17)}
+     </button>`
+   : '<span class="emptySelection">ยังไม่ได้เลือกวิชา</span>';
+ return `<aside class="pickActions" aria-label="สรุปการเลือกวิชา">
+   <div aria-live="polite" aria-atomic="true">${summary}</div>
+   <button class="btn" data-a="proceed" ${count?'':'disabled'}>ลงทะเบียนต่อ ${arrow8}</button>
+ </aside>`;
+}
 function home(){
  if(!signed.practice)return assignedHome();
  const families=['SAT','CU-ATS','CU-AAT','TBAT','ACT','UCAT','AKAT','IELTS'];
@@ -792,25 +805,23 @@ function home(){
  const total=selections.reduce((n,k)=>n+(counts[k]?minutesFor(k,counts[k]):0),0);
  const pending=Object.keys(data).filter(k=>sets[k]&&!data[k].receipt);
  const intro=subjectPage
-   ?(student?'เลือกวิชาเพื่อเริ่มสอบ ทำต่อ หรือดูผลสอบ':ids.length>1?'เลือกได้หลายวิชา แล้วกดลงทะเบียนต่อ':'เลือกวิชาด้านล่าง แล้วกดลงทะเบียนต่อ')
-   :(student?'เลือกประเภทที่ลงทะเบียนไว้เพื่อทำข้อสอบหรือดูผล':'เลือกได้หลายวิชาในประเภทเดียวกัน ลงทะเบียนครั้งเดียว รับผลพร้อมคอร์สแนะนำ');
- return `<div class="wrap landing8${subjectPage?' subpage103':''}">${student?studentBar():''}
- ${subjectPage?'<button type="button" class="back103" data-a="types103">'+glyph8('M20 12H4m6-6-6 6 6 6',20)+' กลับไปเลือกประเภทการสอบ</button>':''}
- <section class="banner8"><div><b class="over8"><i class="dots96"></i> IGNITE PLACEMENT TEST HUB</b>
- <h1 tabindex="-1">${subjectPage?'เลือกวิชาสอบ '+filterFamily:'เลือกประเภทการสอบ'}</h1><p>${intro}</p>
- <div class="flow8"><b>1</b> เลือกวิชา <i></i><b>2</b> ${student?'เตรียมสอบ':'ลงทะเบียน'} <i></i><b>3</b> ทำข้อสอบ <i></i><b>4</b> รับผล</div></div>${art8}</section>
+  ?(student?'เลือกวิชาเพื่อเริ่มสอบ ทำต่อ หรือดูผลสอบ':ids.length>1?'เลือกได้หลายวิชา':'แตะการ์ดเพื่อเลือกวิชา')
+  :(student?'เลือกประเภทที่ลงทะเบียนไว้เพื่อทำข้อสอบหรือดูผล':'ลงทะเบียนครั้งเดียว สอบได้หลายวิชา');
+ const title=subjectPage?'เลือกวิชาสอบ <span>'+html(filterFamily)+'</span>':'เลือกประเภทการสอบ';
+ return `<div class="wrap landing8 pickerClean${subjectPage?' subpage103':''}" ${subjectPage?'data-count="'+ids.length+'"':''}>
+ ${student?studentBar():''}
+ ${subjectPage?'<button type="button" class="back103" data-a="types103" aria-label="กลับไปเลือกประเภทการสอบ">'+glyph8('M20 12H4m6-6-6 6 6 6',18)+' เปลี่ยนประเภทสอบ</button>':''}
+ <header class="pickerTitle"><h1 tabindex="-1">${title}</h1><p>${intro}</p></header>
  ${pending.length?'<div class="pending8">'+pending.map(k=>'<button class="soft" data-a="open" data-id="'+k+'">'+sets[k].title+' · '+(data[k].done?'ตรวจการส่ง':'ทำต่อข้อ '+(data[k].at+1))+' →</button>').join('')+'</div>':''}
  ${!subjectPage?`
- <h2 class="title97">${student?'ประเภทการสอบที่ลงทะเบียน':'ประเภทการสอบ'}</h2>
- <div class="tabs8 types97" aria-label="ประเภทการสอบ" role="group">${families.map(familyCard100).join('')}</div>
- ${student?'<p>หากต้องการเปลี่ยนประเภทสอบ ให้จบการใช้งานแล้วลงทะเบียนใหม่</p>':''}
- ${!student&&selections.length?'<p class="kept103">เลือก '+filterFamily+' ไว้ '+selections.length+' วิชา · กดที่การ์ดเดิมเพื่อเลือกต่อ</p>':''}
+ <div class="types97" aria-label="ประเภทการสอบ" role="group">${families.map(familyCard100).join('')}</div>
+ ${student?'<p class="pickerNote">หากต้องการเปลี่ยนประเภทสอบ ให้จบการใช้งานแล้วลงทะเบียนใหม่</p>':''}
  `:`
- <div class="heading8"><h2>วิชาที่เปิดสอบ ${ids.length?'<span>'+ids.length+' วิชา</span>':''}</h2><small>ข้อสอบตัวอย่าง</small></div>
  ${bankStatus==='error'?'<div class="bankNotice" role="alert">โหลดวิชาไม่สำเร็จ <button class="soft" data-a="refresh">ลองอีกครั้ง</button></div>':''}
- <div class="subjects102">${ids.map(subjectButton).join('')}</div>
- <p class="lessonNote">ใช้ผลเพื่อวางแผนการเรียนเบื้องต้นเท่านั้น คะแนนนี้ไม่ใช่คะแนนมาตรฐานของสนามสอบ</p>
- ${student?'':'<aside class="tray8"><div><strong aria-live="polite">เลือกแล้ว '+selections.length+' วิชา</strong><small>'+(total?'เวลารวม '+total+' นาที':'เลือกอย่างน้อย 1 วิชา')+'</small></div>'+(selections.length?'<button class="clear8" data-a="list96">ดูรายการ</button>':'')+'<button class="btn" data-a="proceed" '+(selections.length?'':'disabled')+'>ลงทะเบียนต่อ '+arrow8+'</button></aside>'}`}</div>`;
+ <div class="subjects102" role="group" aria-label="วิชา ${html(filterFamily)}">${ids.map(subjectButton).join('')}</div>
+ ${student?'':pickerActions(total)}
+ <p class="pickerNote"><span>ข้อสอบตัวอย่างสำหรับแนะนำคอร์สเรียน</span> <span>คะแนนนี้ไม่ใช่ผลสอบทางการ</span></p>`}
+ </div>`;
 }
 function list96(){
  modal('วิชาที่เลือก · '+selections.length,selections.map(k=>'<div class="pick96"><div><strong>'+html(sets[k].title)+'</strong><small>'+counts[k]+' ข้อ · '+minutesFor(k,counts[k])+' นาที</small></div><button data-a="remove96" data-id="'+k+'" aria-label="นำ '+html(sets[k].title)+' ออก">นำออก</button></div>').join('')+'<div class="actions"><button class="soft" data-a="reset8">ล้างทั้งหมด</button><button class="btn" data-a="proceed">ลงทะเบียนต่อ</button></div>');
@@ -828,7 +839,7 @@ function subjectButton(id){
  const status=a?.receipt?'ดูผล '+a.receipt.score+'/'+a.receipt.total_questions:a?.done?'ตรวจการส่ง':a?'ทำต่อ':!ready?(bankStatus==='loading'?'กำลังโหลด…':'ยังไม่เปิดสอบ'):'';
  const time=n?minutesFor(id,n):0;
  const art=subjectArt102[s.type]||familyArt100[s.family];
- const detail=n?`<small class="meta102"><em>${paper8}${n} ข้อ</em><em>${clock8}${time} นาที</em></small>`:'';
+ const detail=n?`<small class="meta102"><span>${n} ข้อ</span><span>${time} นาที</span></small>`:'';
  return `<button class="subject102 t-${s.type}" data-a="pick" ${student?'':'aria-pressed="'+sel+'"'} data-id="${id}" aria-label="${s.title} ${status||n+' ข้อ '+time+' นาที'}" ${ready?'':'disabled'}>
  <svg class="art102" aria-hidden="true" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
  <circle cx="40" cy="40" r="37" fill="var(--tint)" stroke="none"/>${art}
