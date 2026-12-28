@@ -435,38 +435,29 @@ function insights91(r,a){
  const levels=Array.isArray(r.scale90)&&r.scale90.length?r.scale90:[{"min":0,"label":"ควรทบทวนพื้นฐาน"},{"min":40,"label":"กำลังพัฒนา"},{"min":70,"label":"พื้นฐานดี"},{"min":85,"label":"พร้อมต่อยอด"}];
  const total=r.total_questions,score=r.score,blank=a.answers.length-answered(a);
  const ix=levels.reduce((i,l,k)=>score*100>=l.min*total?k:i,0);
- const level=r.level90||levels[ix].label, next=levels[ix+1];
- const target=next?Math.ceil(next.min*total/100):null;
- const goal=next?'ระดับ '+next.label+' เริ่มที่ '+next.min+'% ต้องถูกอย่างน้อย '+target+' จาก '+total+' ข้อ (เพิ่ม '+(target-score)+' ข้อ)':'คุณอยู่ในระดับสูงสุดของเกณฑ์วิชานี้แล้ว';
+ const level=r.level90||levels[ix].label;
  const rows=r.skills.filter(s=>s.total>0).map(s=>({...s,good:s.correct*10>=7*s.total,pct:percent91(s.correct,s.total)})).sort((a,b)=>b.correct*a.total-a.correct*b.total||b.total-a.total);
- const strong=rows.filter(x=>x.good),practice=rows.filter(x=>!x.good).sort((a,b)=>a.correct*b.total-b.correct*a.total||b.total-a.total);
- const top=strong[0],focus=practice[0];
- const tip=focus?'เริ่มจาก '+focus.name+' โดย'+(focus.blank?'กลับไปทำข้อที่เว้นไว้แบบไม่จับเวลาก่อน':'ทบทวนวิธีคิดในข้อที่พลาด')+' แล้วลองทำโจทย์คล้ายกันอีก 3 ข้อ พร้อมอธิบายแต่ละขั้นตอน':rows.length?'ลองทำโจทย์ที่ซับซ้อนขึ้นแบบจับเวลา แล้วตรวจวิธีคิดอีกครั้ง โดยเริ่มจาก '+rows.at(-1).name:'ทบทวนข้อที่ยังไม่มั่นใจ แล้วลองทำโจทย์เพิ่มเติม';
  const time=Date.parse(r.submitted_at);
  const date=Number.isFinite(time)?new Intl.DateTimeFormat('th-TH',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Bangkok'}).format(time)+' น. (ไทย)':'';
- return {total,score,blank,wrong:total-score-blank,ix,levels,level,goal,rows,strong,practice,top,focus,tip,date,pct:percent91(score,total),version:r.version90?'เกณฑ์รุ่น '+r.version90:'เกณฑ์เดิม'};
+ return {total,score,blank,wrong:total-score-blank,ix,levels,level,rows,date,pct:percent91(score,total),version:r.version90?'เกณฑ์รุ่น '+r.version90:'เกณฑ์เดิม'};
 }
 function percent91(n,t){return Math.round(n*1000/t)/10+'%'}
 function report8(r,a){
  const m=insights91(r,a),next=selections.find(id=>id!==subject&&!data[id]?.receipt);
- const pic=(good)=>glyph8(good?'M12 2l3 6.5 7 1-5 5 .9 7-5.9-3.3L6 21.5l1-7-5-5 7-1Z':'M21 12a9 9 0 1 1-9-9m5 9a5 5 0 1 1-5-5m0 5 9-9m-4 0v4h4',20);
- const card=(s,good,count)=>`<section class="surface insight91 ${good?'':'train91'}"><div><i>${pic(good)}</i><h3>${good?'จุดแข็ง':'ควรฝึกเพิ่ม'}</h3><small>${count} ทักษะ</small></div>
- <strong>${s?html(s.name):!m.rows.length?'ยังไม่มีข้อมูลรายทักษะ':good?'ยังไม่มีทักษะถึง 70%':'ทุกทักษะถึง 70% แล้ว'}</strong>
- <p>${s?('ถูก '+s.correct+' จาก '+s.total+' ข้อ · '+s.pct+(s.blank?' · เว้น '+s.blank+' ข้อ':'')):good?'ลองฝึกทีละทักษะเพื่อเพิ่มความแม่นยำ':'ฝึกโจทย์ประยุกต์เพื่อรักษาความแม่นยำ'}</p></section>`;
  return `<div class="wrap report8 report91">
  <div class="heading8"><div><h1>รายงานผลสอบ</h1><p>${html(student.name)}${student.code?' · '+html(student.code):''}${m.date?' · '+html(m.date):''}</p></div>
  <button class="btn download91" data-a="pdf8">${glyph8('M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5')} ดาวน์โหลด PDF</button></div>
  <section class="hero91"><div class="circle91" style="--score:${100*m.score/m.total}%"><div><b>${m.pct}</b><small>คะแนนรวม</small></div></div>
  <div class="title91"><small>PLACEMENT TEST${a.expired?' · หมดเวลา':''}</small><h2>${html(r.title)}</h2><span>ระดับความสามารถ</span> <b>${html(m.level)}</b></div>
  <div class="stats91"><strong>${m.score} <span>/ ${m.total} ข้อ</span></strong><div>ตอบถูก ${m.score} · ผิด ${m.wrong} · เว้น ${m.blank}</div></div></section>
- <div class="layout91"><section class="surface chart91"><h2>ผลรายทักษะ</h2><div class="legend91"><span>จุดแข็ง</span><span>ควรฝึกเพิ่ม</span><span>เกณฑ์ 70%</span></div>
- ${m.rows.map(s=>`<div class="row91 ${s.good?'':'train91'}"><div><strong>${html(s.name)}</strong><small>${s.correct} / ${s.total} ข้อ</small><b>${s.pct}</b></div><div class="bar91"><i style="width:${100*s.correct/s.total}%"></i></div><small>${s.good?'จุดแข็ง':'ควรฝึกเพิ่ม'}${s.blank?' · เว้น '+s.blank+' ข้อ':''}</small></div>`).join('')||'<p>ไม่มีข้อมูลทักษะในรอบนี้</p>'}
+ <section class="course92"><div><small>COURSE MATCH</small><h2>คอร์สแนะนำ</h2></div><div><strong>${html(r.course||'สอบถามทีม Academic')}</strong><p>${html(r.courseNote||('แนะนำจากผลสอบ '+r.title+' รอบนี้ตามเกณฑ์ของทีม Academic'))}</p></div></section>
+ <div class="layout91"><section class="surface chart91"><h2>ผลรายทักษะ</h2>
+ ${m.rows.map(s=>`<div class="row91"><div><strong>${html(s.name)}</strong><small>${s.correct} / ${s.total} ข้อ</small><b>${s.pct}</b></div><div class="bar91"><i style="width:${100*s.correct/s.total}%"></i></div><small>${s.good?'★ จุดแข็ง ':''}${s.blank?' เว้น '+s.blank+' ข้อ':''}</small></div>`).join('')||'<p>ไม่มีข้อมูลทักษะในรอบนี้</p>'}
  <p class="note91">คิดจากจำนวนข้อที่ตอบถูก รวมข้อที่เว้นไว้ในจำนวนข้อทั้งหมด ทักษะที่มีข้อสอบน้อยควรใช้เป็นแนวทางเบื้องต้น</p></section>
- <aside>${card(m.top,true,m.strong.length)}${card(m.focus,false,m.practice.length)}
- <section class="surface plan91"><h3>แผนฝึกของคุณ</h3><p>${html(m.tip)}</p>${r.course?'<div>คอร์สแนะนำ<strong>'+html(r.course)+'</strong></div>':''}</section></aside></div>
+</div>
  <section class="surface scale91"><div><h2>เกณฑ์ระดับความสามารถ</h2><small>${html(m.version)} · ใช้คะแนนก่อนปัดเศษ</small></div>
  <div class="ladder91">${m.levels.map((l,i)=>`<span class="${i===m.ix?'here91':''}"><small>${l.min}% ขึ้นไป</small><strong>${i===m.ix?'✓ ':''}${html(l.label)}</strong></span>`).join('')}</div>
- <p>${html(m.goal)}</p></section>
+</section>
  <p class="note91">ผลนี้ใช้วางแผนการเรียนเบื้องต้น ระดับรวมใช้เกณฑ์รายวิชาของทีม Academic ส่วนจุดแข็งรายทักษะใช้เกณฑ์ 70% ผลสอบนี้ไม่ใช่คะแนนมาตรฐานของสนามสอบ</p>
  <p class="mail8">${glyph8('M2 4h20v16H2zM2 5l10 8L22 5')} <span id="delivery" role="status">${deliveryText(r)}</span> · ${html(signed.email)}</p>
  <div class="actions">${signed.practice&&next?'<button class="btn" data-a="pick" data-id="'+next+'">ทำวิชาถัดไป · '+html(sets[next].title)+'</button>':''}
@@ -518,14 +509,7 @@ function pdf8(r){
   label(student.name+(student.code?'  ·  '+student.code:''),365,255,27,'#eeeaff',false,755);
   label('ระดับ  '+m.level,365,316,34,'#ffe19b',true,750);
   label('ถูก '+m.score+' / '+m.total+' ข้อ      ผิด '+m.wrong+' ข้อ      เว้น '+m.blank+' ข้อ',365,369,26,'white');
-  function card(x,s,good,count){
-   const color=good?mint:orange;
-   box(x,437,542,150,good?'#e4f7f1':'#fff2e3',20);
-   label((good?'จุดแข็ง':'ควรฝึกเพิ่ม')+'   ·   '+count+' ทักษะ',x+24,483,25,color,true);
-   label(s?short(s.name,488,29):good?'ยังไม่มีทักษะถึง 70%':m.rows.length?'ทุกทักษะถึง 70% แล้ว':'ไม่มีข้อมูล',x+24,527,29,ink,true,490);
-   if(s)label(s.correct+' / '+s.total+' ข้อ   ·   '+s.pct,x+24,564,23,color);
-  }
-  card(65,m.top,true,m.strong.length);card(633,m.focus,false,m.practice.length);y=644;
+  y=437;
  }
  function finish(){
   box(68,1633,1104,2,'#e6e3ef',0);
@@ -534,19 +518,20 @@ function pdf8(r){
   pages.push(bytes(canvas.toDataURL('image/jpeg',.94).split(',')[1]));
  }
  function chartHead(){
-  label('ผลรายทักษะ',68,y,33,ink,true);label('เส้นประ 70%     /     ถูกต่อทั้งหมด',1170,y,23,muted,false,620,'right');y+=53;
+  label('ผลรายทักษะ',68,y,33,ink,true);label('จำนวนข้อที่ถูก / ทั้งหมด',1170,y,23,muted,false,620,'right');y+=53;
  }
- head();chartHead();
+ head();
+ block('คอร์สแนะนำ  ·  '+(r.course||'สอบถามทีม Academic'),r.courseNote||('แนะนำจากผลสอบ '+r.title+' รอบนี้ตามเกณฑ์ของทีม Academic'),'#e4f7f1',mint);
+ y+=42;chartHead();
  for(const s of m.rows){
   const lines=wrap(s.name,675,25,true);
   if(y+(lines.length-1)*35+65>1605){finish();head();chartHead()}
   for(const [i,line] of lines.entries())label(line,70,y+i*35,25,ink,true,710);
   label(s.correct+' / '+s.total,848,y,24,muted,false,104,'right');
-  label(s.good?'จุดแข็ง':'ฝึกเพิ่ม',1004,y,23,s.good?mint:orange,true,141,'right');
-  label(s.pct,1168,y,26,s.good?mint:orange,true,145,'right');
+  label(s.good?'จุดแข็ง':'',1004,y,23,s.good?mint:purple,true,141,'right');
+  label(s.pct,1168,y,26,s.good?mint:purple,true,145,'right');
   y+=(lines.length-1)*35;
-  box(70,y+17,1100,15,'#edecf6');box(70,y+17,1100*s.correct/s.total,15,s.good?'#38ad94':'#eea056');
-  for(let k=0;k<4;k++)box(839,y+11+k*8,3,5,muted,0);
+  box(70,y+17,1100,15,'#edecf6');box(70,y+17,1100*s.correct/s.total,15,'#38ad94');
   y+=81;
  }
  function block(title,body,bg,color){
@@ -556,9 +541,7 @@ function pdf8(r){
   box(65,y,1110,h,bg,18);label(title,96,y+43,28,color,true,1036);
   lines.forEach((l,i)=>label(l,96,y+84+i*37,25,ink,false,1040));y+=h+19;
  }
- block('ระดับความสามารถ  ·  '+m.version+'  ·  ขั้นต่ำ '+m.levels[m.ix].min+'%',m.goal,'#f0edff',purple);
- block('แผนฝึกของคุณ',m.tip+(r.course?'    คอร์สแนะนำ  ·  '+r.course:''),'#f4f6fa',ink);
- block('เกณฑ์ขั้นต่ำรายระดับ · ใช้คะแนนก่อนปัดเศษ',m.levels.map(l=>l.min+'% '+l.label).join('    /    '),'#f4f6fa',ink);
+ block('เกณฑ์ขั้นต่ำรายระดับ · '+m.version+' · ใช้คะแนนก่อนปัดเศษ',m.levels.map(l=>l.min+'% '+l.label).join('    /    '),'#f4f6fa',ink);
  finish();
  const chunks=[],offsets=[0];let size=0;
  function push(str){const b=typeof str==='string'?new TextEncoder().encode(str):str;size+=b.length;chunks.push(b)}
