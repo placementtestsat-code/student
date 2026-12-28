@@ -717,6 +717,32 @@ const art8=`<svg class="art8" viewBox="0 0 480 250" fill="none" aria-hidden="tru
 <g fill="white"><use href="#spark96" transform="translate(217 28) scale(.58)"/><use href="#spark96" transform="translate(65 153) scale(.67)"/><use href="#spark96" transform="translate(344 212) scale(.65)"/></g>
 <circle cx="105" cy="213" r="5" fill="#f2a7a6"/><circle cx="432" cy="121" r="8" fill="#99d6ff"/><circle cx="162" cy="41" r="4" fill="#f2a7a6"/>
 </svg>`;
+const familyArt100={
+ SAT:'<g transform="rotate(-9 40 40)"><rect x="20" y="13" width="39" height="53" rx="5" fill="white"/><path d="M28 24h22M28 32h12M28 43h6m-3-3v6m9-4h8m-8 4h8M28 55h15"/><path d="m43 58 2-10 19-23 7 6-19 23Z" fill="#a5d4f2" stroke="#18639c"/><path d="m61 29 7 6m-23 13 7 6" stroke="#18639c"/></g>',
+ 'CU-ATS':'<g transform="rotate(-12 40 40)"><path d="M31 15h18M34 16v18L16 59q-3 7 5 7h38q8 0 5-7L46 34V16" fill="white"/><path d="M27 48q7-5 14 0t12 0l9 13q1 3-4 3H22q-4 0-3-3Z" fill="#98cdea" stroke="none"/><path d="M28 47q6-4 13 0t11 0M36 27h5" stroke="#18639c"/><circle cx="37" cy="56" r="2" fill="#18639c" stroke="none"/><circle cx="47" cy="59" r="2" fill="white" stroke="none"/></g><circle cx="56" cy="23" r="5" fill="white"/><circle cx="63" cy="36" r="3"/>',
+ 'CU-AAT':'<path d="M10 23q15-6 30 4 15-10 30-4v38q-15-5-30 3-15-8-30-3Z" fill="#a5d4f2" stroke="#18639c"/><path d="M15 17q14-3 25 6 11-9 25-6v37q-13-2-25 6-12-8-25-6Z" fill="white"/><path d="M40 23v37M22 29l11 3m-11 6 9 2m-9 7 11 2"/><path d="m46 44 12-16v16Zm8-5h4" stroke="#18639c"/>',
+ TBAT:'<g transform="rotate(32 40 40)"><path d="M22 12c0 34 36 22 36 56M58 12c0 34-36 22-36 56" stroke-width="5" stroke="white"/><path d="M24 17h32M28 25h24M35 33h10M24 63h32M28 55h24M35 47h10" stroke="#649fc8"/><path d="M22 12c0 34 36 22 36 56" stroke-width="4"/><path d="M58 12c0 34-36 22-36 56" stroke-width="4" stroke="#18639c"/></g>',
+ ACT:'<g transform="rotate(-6 40 40)"><rect x="12" y="17" width="56" height="46" rx="6" fill="white"/><path d="M21 54H59" stroke="#18639c"/><path d="M27 47v-6m13 6V34m13 13V30" stroke="#81bcdc" stroke-width="7"/><path d="m21 35 13-11 11 3 16-14m-10 0h10v10"/></g>',
+ UCAT:'<path d="M40 66 16 42C-1 23 23 4 40 23 57 4 81 23 64 42Z" fill="white"/><path d="M10 39h18l5-9 8 21 7-16 4 4h18" stroke="#18639c" stroke-width="3.5"/>',
+ AKAT:'<g transform="rotate(-10 40 40)"><path d="M39 12 67 27 39 43 11 27Z" fill="white"/><path d="M11 27 39 43V69L11 53Z" fill="#d8ecfa"/><path d="M67 27 39 43V69L67 53Z" fill="#91c7e8" stroke="#18639c"/><path d="m25 20 28 15v26M53 20 25 35v26M11 40l28 16 28-16"/></g>',
+ IELTS:'<circle cx="36" cy="37" r="24" fill="white" stroke="#18639c"/><path d="M12 37h48M17 24q19 7 38 0M17 50q19-7 38 0M36 13c-15 9-15 39 0 48 15-9 15-39 0-48Z" stroke="#18639c" stroke-width="2"/><path d="M42 38h21q7 0 7 7v9q0 7-7 7h-4l-10 7v-7h-7q-6 0-6-7v-9q0-7 6-7Z" fill="white"/><path d="M45 50h.5m7 0h.5m7 0h.5" stroke-width="4"/>'
+};
+function familyCard100(f,i){
+ const soon=f==='IELTS',locked=student&&filterFamily&&filterFamily!==f;
+ const n=Object.values(sets).filter(s=>s.family===f).length;
+ return `<button class="family100" data-a="family" aria-label="${f}" aria-describedby="count100-${i}" aria-pressed="${filterFamily===f}" data-id="${f}" ${soon||locked?'disabled':''}>
+ <svg aria-hidden="true" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+ <circle class="halo100" cx="40" cy="40" r="37" stroke="none"/>${familyArt100[f]}
+ </svg><span>${f}<small id="count100-${i}">${soon?'เร็ว ๆ นี้':n+' วิชา'}</small></span>
+ ${soon?'':'<i aria-hidden="true">'+(filterFamily===f?'✓':'›')+'</i>'}</button>`;
+}
+function reveal100(){
+ const active=document.querySelector('.types97 [aria-pressed=true]');
+ if(!active)return;
+ active.focus({preventScroll:true});
+ const heading=document.querySelector('.landing8 .heading8');
+ if(heading&&heading.getBoundingClientRect().bottom>innerHeight-245)heading.scrollIntoView({block:'start'});
+}
 function home(){
  if(!signed.practice)return assignedHome();
  const families=['SAT','CU-ATS','CU-AAT','TBAT','ACT','UCAT','AKAT','IELTS'];
@@ -729,7 +755,7 @@ function home(){
  <div class="flow8"><b>1</b> เลือกวิชา <i></i><b>2</b> ${student?'เตรียมสอบ':'ลงทะเบียน'} <i></i><b>3</b> ทำข้อสอบ <i></i><b>4</b> รับผล</div></div>${art8}</section>
  ${pending.length?'<div class="pending8">'+pending.map(k=>'<button class="soft" data-a="open" data-id="'+k+'">'+sets[k].title+' · '+(data[k].done?'ตรวจการส่ง':'ทำต่อข้อ '+(data[k].at+1))+' →</button>').join('')+'</div>':''}
  <h2 class="title97">${student?'ประเภทการสอบที่ลงทะเบียน':'ประเภทการสอบ'}</h2>
- <div class="tabs8 types97" aria-label="ประเภทการสอบ" role="group">${families.map(f=>'<button data-a="family" aria-pressed="'+(filterFamily===f)+'" data-id="'+f+'" '+(f==='IELTS'||student&&filterFamily&&filterFamily!==f?'disabled':'')+'>'+f+(f==='IELTS'?'<small>เร็ว ๆ นี้</small>':'')+'</button>').join('')}</div>
+ <div class="tabs8 types97" aria-label="ประเภทการสอบ" role="group">${families.map(familyCard100).join('')}</div>
  ${student?'<p>หากต้องการเปลี่ยนประเภทสอบ ให้จบการใช้งานแล้วลงทะเบียนใหม่</p>':''}
  ${filterFamily?`
  <div class="heading8"><h2>${filterFamily} ${ids.length?'<span>'+ids.length+' วิชา</span>':''}</h2><small>ข้อสอบตัวอย่าง</small></div>
@@ -827,9 +853,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
      modal('เปลี่ยนประเภทการสอบ?', '<p>หากเปลี่ยนเป็น '+html(id)+' ระบบจะล้างรายการ '+html(filterFamily)+' ที่เลือกไว้ '+selections.length+' วิชา</p><div class="actions"><button class="soft" data-a="close">ยกเลิก</button><button class="btn" data-a="switch97" data-id="'+html(id)+'">เปลี่ยนประเภท</button></div>');break;
    }
  }
- filterFamily=id;paint();document.querySelector('.tabs8 [aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'});document.querySelector('[data-a="family"][aria-pressed="true"]')?.focus({preventScroll:true});break;
+ filterFamily=id;paint();if(signed.practice){reveal100();break}document.querySelector('.tabs8 [aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'});document.querySelector('[data-a="family"][aria-pressed="true"]')?.focus({preventScroll:true});break;
  case 'list96':list96();break;
- case 'switch97':if(signed.practice&&!student&&Object.values(sets).some(s=>s.family===id)){closeDialog();selections=[];filterFamily=id;chosen='';paint();document.querySelector('.types97 [aria-pressed=true]')?.focus({preventScroll:true})}break;
+ case 'switch97':if(signed.practice&&!student&&Object.values(sets).some(s=>s.family===id)){closeDialog();selections=[];filterFamily=id;chosen='';paint();reveal100()}break;
  case 'remove96':if(!student){selections=selections.filter(k=>k!==id);paint();if(selections.length)list96();else closeDialog()}break;
  case 'reset8':closeDialog();if(!student){selections=[];paint()}break;
  case 'help8':modal('วิธีทำ Placement Test','<p>1. เลือกประเภทการสอบและหนึ่งวิชาขึ้นไปในประเภทเดียวกัน แล้วกดลงทะเบียนต่อ หากได้รับลิงก์เฉพาะกลุ่ม ให้เลือกงานที่ได้รับมอบหมาย</p><p>2. กรอกข้อมูลและตรวจอีเมลที่จะใช้รับคะแนน กดเริ่มสอบเมื่อพร้อมเท่านั้น</p><p>3. จับเวลาแยกแต่ละวิชา ปักข้อที่ต้องการทบทวน แล้วตรวจคำตอบก่อนส่ง เมื่อหมดเวลาระบบจะส่งอัตโนมัติ</p><p>คำตอบเก็บในแท็บนี้ระหว่างสอบ เวลาเดินต่อแม้รีเฟรช โปรดอย่าปิดแท็บ และกดจบการใช้งานเมื่อเสร็จหากใช้เครื่องร่วมกัน</p><button class="btn" data-a="close">เข้าใจแล้ว</button>');break;
