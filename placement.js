@@ -320,6 +320,7 @@ const submissionErrors = new Map();
 function freezeAttempt(id, expired) {
   const attempt = data[id];
   if (attempt.done) return;
+  if(dockSession===attempt)clearDock();
   attempt.done = true;
   attempt.expired = expired;
   attempt.submissionId ||= crypto.randomUUID();
@@ -478,6 +479,7 @@ function pdf8(r){
 }
 function go(page,id=subject){closeDialog();if(page==='home')id=null;view=page;subject=id;selection=null;eliminator=false;save();paint();if(page==='home')refreshTasks();window.scrollTo(0,0)}
 function paint(){
+  if(dockSession&&(view!=='exam'||state()!==dockSession||state()?.done))clearDock();
   document.body.dataset.stage=view;
   if(view==='exam'&&subject==='ucat'&&!state().done){
     checkTime();
@@ -666,7 +668,7 @@ function dataTable(t){if(!t)return '';return '<table class="datas" lang="en"><ca
 function marked(s){return ExamText.render(s)}
 function passagePanel(q,s){const h=s.hl[s.at]||{};return '<section class="panel"><div class="smallTitle">บทอ่าน</div><div class="passage" lang="en"><p data-seg="0">'+marked(q.passage,h[0])+'</p>'+(q.notes?'<ul>'+q.notes.map((v,i)=>'<li data-seg="'+(i+1)+'">'+marked(v,h[i+1])+'</li>').join('')+'</ul>':'')+'</div><div class="hltools"><button class="soft" data-a="highlight">ไฮไลต์ข้อความ</button>'+(Object.keys(h).length?'<button class="plain" data-a="clearhl">ล้างไฮไลต์ข้อนี้</button>':'')+'</div></section>'}
 function options(q,s){return '<div class="choices" role="group" aria-label="ตัวเลือกคำตอบ">'+q.options.map((o,i)=>{const l=letters[i],cut=s.cuts[s.at].includes(l);return '<div class="choiceRow"><button class="choice '+(cut?'eliminated':'')+'" data-a="answer" data-id="'+l+'" aria-pressed="'+(s.answers[s.at]===l)+'"><span class="letter">'+l+'</span><span class="optText" lang="en">'+ExamText.render(o)+'</span></button>'+(eliminator?'<button class="cut" data-a="cut" data-id="'+l+'" aria-label="ขีดฆ่าตัวเลือก '+l+'" aria-pressed="'+cut+'">⊘</button>':'')+'</div>'}).join('')+'</div>'}
-function exam(){const s=state(),q=question(),isMath=sets[subject].type==='math',single=!q.passage||isMath;return '<div class="wrap exam8"><div class="bar"><div><div class="smallTitle">กำลังทำข้อสอบ'+studentLabel()+'</div><h1 lang="en">'+section().title+'</h1></div><div class="clock" id="clock"><time id="time"></time><button class="plain" data-a="timer">'+(s.hidden?'แสดงเวลา':'ซ่อนเวลา')+'</button></div></div><progress class="meter8" id="meter8" aria-label="จำนวนข้อที่ตอบแล้ว" max="'+s.answers.length+'" value="'+answered(s)+'"></progress><div class="tools">'+(q.options?'<button class="soft eliminate" data-a="eliminate" aria-pressed="'+eliminator+'">ขีดฆ่าตัวเลือก</button>':'')+(isMath?'<button class="soft" data-a="calc">เครื่องคิดเลข</button><button class="soft" data-a="ref">แผ่นสูตร</button>':'')+'</div><div class="workarea '+(single?'math':'rw')+'">'+(single?'':passagePanel(q,s))+'<section class="panel"><div class="qmeta"><span class="qnum">ข้อ '+(s.at+1)+' / '+s.answers.length+'</span><button class="plain flag" data-a="flag" aria-pressed="'+s.flags[s.at]+'">'+(s.flags[s.at]?'★ ปักไว้แล้ว':'☆ ปักข้อทบทวน')+'</button></div>'+(isMath&&q.passage?'<p lang="en">'+ExamText.render(q.passage)+'</p>':'')+(single&&q.notes?'<ul>'+q.notes.map(v=>'<li>'+ExamText.render(v)+'</li>').join('')+'</ul>':'')+dataTable(q.table)+'<h2 class="stem" style="font-weight:400" lang="en" >'+ExamText.render(q.stem)+'</h2>'+(q.options?options(q,s):'<div class="numform"><label for="answer">คำตอบของคุณ</label><input class="answer" id="answer" inputmode="text" autocomplete="off" maxlength="32" placeholder="เช่น 5 หรือ 1/2" value="'+html(s.answers[s.at])+'"><p class="hint">พิมพ์เป็นจำนวนเต็ม ทศนิยม หรือเศษส่วน</p></div>')+'</section></div><div class="foot"><button class="soft" data-a="map">รายการข้อ <span aria-hidden="true">▦</span></button><span class="meta" id="saved">'+saveLabel()+'</span><div class="row"><button class="soft" data-a="prev" '+(s.at===0?'disabled':'')+'>ก่อนหน้า</button><button class="btn" data-a="'+(s.at===s.answers.length-1?'review':'next')+'">'+(s.at===s.answers.length-1?'ทบทวนก่อนส่ง':'ถัดไป')+'</button></div></div></div>'}
+function exam(){const s=state(),q=question(),isMath=sets[subject].type==='math',single=!q.passage||isMath;return '<div class="wrap exam8"><div class="bar"><div><div class="smallTitle">กำลังทำข้อสอบ'+studentLabel()+'</div><h1 lang="en">'+section().title+'</h1></div><div class="clock" id="clock"><time id="time"></time><button class="plain" data-a="timer">'+(s.hidden?'แสดงเวลา':'ซ่อนเวลา')+'</button></div></div><progress class="meter8" id="meter8" aria-label="จำนวนข้อที่ตอบแล้ว" max="'+s.answers.length+'" value="'+answered(s)+'"></progress><div class="tools">'+(q.options?'<button class="soft eliminate" data-a="eliminate" aria-pressed="'+eliminator+'">ขีดฆ่าตัวเลือก</button>':'')+'<button class="soft" data-a="desmos" aria-controls="mathDock" aria-expanded="'+(!dock.hidden)+'">Desmos</button><button class="soft" data-a="calc">เครื่องคิดเลข</button>'+(isMath?'<button class="soft" data-a="ref">แผ่นสูตร</button>':'')+'</div><div class="workarea '+(single?'math':'rw')+'">'+(single?'':passagePanel(q,s))+'<section class="panel"><div class="qmeta"><span class="qnum">ข้อ '+(s.at+1)+' / '+s.answers.length+'</span><button class="plain flag" data-a="flag" aria-pressed="'+s.flags[s.at]+'">'+(s.flags[s.at]?'★ ปักไว้แล้ว':'☆ ปักข้อทบทวน')+'</button></div>'+(isMath&&q.passage?'<p lang="en">'+ExamText.render(q.passage)+'</p>':'')+(single&&q.notes?'<ul>'+q.notes.map(v=>'<li>'+ExamText.render(v)+'</li>').join('')+'</ul>':'')+dataTable(q.table)+'<h2 class="stem" style="font-weight:400" lang="en" >'+ExamText.render(q.stem)+'</h2>'+(q.options?options(q,s):'<div class="numform"><label for="answer">คำตอบของคุณ</label><input class="answer" id="answer" inputmode="text" autocomplete="off" maxlength="32" placeholder="เช่น 5 หรือ 1/2" value="'+html(s.answers[s.at])+'"><p class="hint">พิมพ์เป็นจำนวนเต็ม ทศนิยม หรือเศษส่วน</p></div>')+'</section></div><div class="foot"><button class="soft" data-a="map">รายการข้อ <span aria-hidden="true">▦</span></button><span class="meta" id="saved">'+saveLabel()+'</span><div class="row"><button class="soft" data-a="prev" '+(s.at===0?'disabled':'')+'>ก่อนหน้า</button><button class="btn" data-a="'+(s.at===s.answers.length-1?'review':'next')+'">'+(s.at===s.answers.length-1?'ทบทวนก่อนส่ง':'ถัดไป')+'</button></div></div></div>'}
 function saveLabel(){return needsSave?'บันทึกได้เฉพาะหน้านี้':'ตอบแล้ว '+answered(state())+'/'+state().answers.length+(student?' · บันทึกในแท็บนี้':' · บันทึกในเครื่อง')}
 function clockText(s){const t=Math.max(0,Math.ceil((s.deadline-Date.now())/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
 function tick(){if(view!=='exam')return;checkTime();if(state().done){go('result');return}if(subject==='ucat'){IgnitePlacement.tick();return}el('time').textContent=state().hidden?'':clockText(state());el('clock').classList.toggle('urgent',state().deadline-Date.now()<=60000)}
@@ -678,6 +680,32 @@ function start(id){if(!student||proposed?.registrationId!==student.id||proposed.
 function rememberSelection(){if(view!=='exam'||!question()?.passage)return;const s=getSelection();if(!s||!s.rangeCount||s.isCollapsed)return;const r=s.getRangeAt(0),node=n=>n.nodeType===1?n:n.parentElement;const seg=node(r.startContainer).closest('[data-seg]');if(!seg||seg!==node(r.endContainer).closest('[data-seg]')){selection=null;return}const before=r.cloneRange();before.selectNodeContents(seg);before.setEnd(r.startContainer,r.startOffset);selection={seg:seg.dataset.seg,a:before.toString().length,b:before.toString().length+r.toString().length}}
 function highlight(){rememberSelection();if(!selection){say('เลือกข้อความในย่อหน้าหรือบรรทัดที่ต้องการก่อน');return}const s=state(),{seg,a,b}=selection;const h=s.hl[s.at]??={};const ranges=[...(h[seg]||[]),[a,b]].sort((x,y)=>x[0]-y[0]),merged=[];for(const pair of ranges){const last=merged.at(-1);if(last&&last[1]>=pair[0])last[1]=Math.max(last[1],pair[1]);else merged.push([...pair])}h[seg]=merged;selection=null;save();paint()}
 let calc={display:'0',base:null,op:null,fresh:true};
+const dock=document.createElement('aside');
+dock.id='mathDock';dock.hidden=true;dock.setAttribute('aria-label','Desmos');
+document.body.append(dock);
+let dockSession=null;
+function clearDock(){
+ dock.hidden=true;dock.replaceChildren();dockSession=null;dock.className='';document.body.classList.remove('withDock');
+ calc={display:'0',base:null,op:null,fresh:true};
+}
+function switchDock(open){
+ if(open&&(!state()||subject==='ucat'||view!=='exam'||state().done))return;
+ if(open&&!dockSession){
+  dockSession=state();
+  const sat=subject==='math';
+  const url=sat?'https://www.desmos.com/testing/collegeboard/graphing':'https://www.desmos.com/calculator';
+  dock.innerHTML='<div class="dockBar"><strong>Desmos'+(sat?' · SAT':'')+'</strong><button type="button" id="sizeDock">ขยาย</button><button type="button" id="hideDock" aria-label="ปิด Desmos">ปิด ×</button></div><iframe title="Desmos Graphing Calculator" referrerpolicy="no-referrer" src="'+url+'"></iframe><div class="dockBar"><a href="'+url+'" rel="noopener noreferrer" target="_blank">เปิด Desmos ในแท็บใหม่ ↗</a><button type="button" id="baseDock">เครื่องคิดเลขพื้นฐาน</button></div>';
+  el('hideDock').onclick=()=>switchDock(false);
+  el('sizeDock').onclick=()=>{el('sizeDock').textContent=dock.classList.toggle('large')?'ย่อ':'ขยาย'};
+  el('baseDock').onclick=()=>{switchDock(false);calculator()};
+ }
+ dock.hidden=!open;
+ document.body.classList.toggle('withDock',open);
+ const b=app.querySelector('[data-a="desmos"]');
+ b?.setAttribute('aria-expanded',String(open));
+ if(open)el('hideDock').focus({preventScroll:true});else b?.focus({preventScroll:true});
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.open&&!dock.hidden)switchDock(false)});
 function calculator(){modal('เครื่องคิดเลขพื้นฐาน','<div class="calcdisplay" id="calcvalue" aria-live="polite">'+html(calc.display)+'</div><div class="keypad">'+['AC','⌫','±','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','='].map(c=>'<button class="'+(c==='='?'btn':'soft')+'" data-a="key" data-id="'+c+'">'+c+'</button>').join('')+'</div>')}
 function key(k){const c=calc;if(k==='AC'){calc={display:'0',base:null,op:null,fresh:true}}else if(/^[0-9.]$/.test(k)){if(c.fresh){c.display=k==='.'?'0.':k;c.fresh=false}else if(c.display.length<15&&!(k==='.'&&c.display.includes('.')))c.display=c.display==='0'&&k!=='.'?k:c.display+k}else if(k==='⌫'){c.display=c.fresh?'0':(c.display.slice(0,-1)||'0');if(c.display==='-')c.display='0';c.fresh=false}else if(k==='±'){c.display=String(-Number(c.display));c.fresh=false}else {const val=Number(c.display);if(c.op&&(!c.fresh||k==='=')){const v={'+':()=>c.base+val,'−':()=>c.base-val,'×':()=>c.base*val,'÷':()=>c.base/val}[c.op]();if(!Number.isFinite(v)){calc={display:'Error',base:null,op:null,fresh:true};el('calcvalue').textContent=calc.display;return}c.display=String(Number(v.toPrecision(12)))}c.base=Number(c.display);c.op=k==='='?null:k;c.fresh=true}el('calcvalue').textContent=calc.display}
 function goHome(){if(view==='register'){changeSubject();return}if(view==='exam'){modal('กลับหน้าเลือกวิชา?','<p>ระบบจะเก็บคำตอบไว้ เวลาของวิชานี้จะเดินต่อจนหมด</p><div class="actions"><button class="soft" data-a="close">ทำข้อต่อ</button><button class="btn" data-a="home">กลับหน้าหลัก</button></div>')}else go('home')}
@@ -712,6 +740,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  case 'submit':freezeAttempt(subject, false);go('result');break;
  case 'sync':sendAttempt(subject);break;
  case 'retry':offerStart(subject,true);break;
+ case 'desmos':switchDock(dock.hidden);break;
  case 'calc':calculator();break;case 'key':key(id);break;
  case 'ref':modal('แผ่นสูตร Math','<ul class="ref"><li>เส้นรอบวงกลม &nbsp; C = 2πr</li><li>พื้นที่วงกลม &nbsp; A = πr²</li><li>ความยาวส่วนโค้ง &nbsp; s = (θ / 360°) × 2πr</li><li>พื้นที่สามเหลี่ยม &nbsp; A = ½bh</li><li>ทฤษฎีบทพีทาโกรัส &nbsp; a² + b² = c²</li></ul>');break;
  case 'highlight':highlight();break;case 'clearhl':delete s.hl[s.at];selection=null;save();paint();break}

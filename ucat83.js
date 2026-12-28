@@ -56,7 +56,7 @@ const IgnitePlacement=(()=>{
       ${review?btn('reviewInfo','Instructions','book','I'):''}
       ${s.page==='report'?btn('pdf','Download PDF','download','D')+btn('print','Print','print','P'):''}
       ${s.page==='solution'?btn('explain','Explain Answer','explain','x'):''}
-      ${r.test?btn('calculator','Calculator','calc','C'):''}
+      ${r.test?btn('calculator','Calculator','calc','C',false,'','title="Calculator (Alt+C)" aria-expanded="'+!!by('calculator')+'"'):''}
       </div><div class="tool-right">${r.test?btn('flag','Flag for Review','flag','F',false,'',`aria-pressed="${r.item.flag}"`):''}${selection}</div>`;
   }
   function footer(r) {
@@ -293,7 +293,7 @@ const TestCalculator=(()=>{
       '<p lang="th">กด Next ในข้อสุดท้ายเพื่อตรวจคำตอบ กด End Review และยืนยันเพื่อส่งคะแนน หากหมดเวลาระบบจะส่งคำตอบให้ทันที</p></div><div class="dialog-actions">'+btn('dismiss','Close','','C',false,'dialog-btn')+'</div>','article','help'));
   }
   function showLCD(){by('lcd').textContent=calc.read();by('lcd-top').textContent=(calc.mem?'M  ':'')+(TestCalculator.symbols[calc.op]||'')}
-  function closeCalc(){by('floating').replaceChildren()}
+  function closeCalc(){by('floating').replaceChildren();root.querySelector('[data-act=calculator]')?.setAttribute('aria-expanded','false')}
   function doAction(action,b){
     if(!ops.valid())return;
     const d=b?.dataset||{},i=attempt.at;
@@ -332,7 +332,7 @@ const TestCalculator=(()=>{
       case 'help':case 'reviewInfo':help();break;
       case 'calculator':
         if(by('calculator'))closeCalc();
-        else{by('floating').innerHTML=TestCalculator.frame();by('calculator').classList.add('active');by('calculator').focus();showLCD()}
+        else{by('floating').innerHTML=TestCalculator.frame();by('calculator').classList.add('active');by('calculator').focus();root.querySelector('[data-act=calculator]')?.setAttribute('aria-expanded','true');showLCD()}
         break;
       case 'calcClose':closeCalc();break;
       case 'calcKey':calc.press(d.key);showLCD();break;
@@ -396,7 +396,11 @@ const TestCalculator=(()=>{
     destroy();attempt=session;paper=set;ops=actions;host=document.createElement('div');host.id='ucPlacement';
     el.replaceChildren(host);root=host.attachShadow({mode:'open'});document.body.classList.add('ucTesting');
     const style=document.createElement('style');
-    style.textContent=(document.getElementById('mathStyle7')?.textContent||'')+'\n'+skin;
+    style.textContent=(document.getElementById('mathStyle7')?.textContent||'')+'\n'+skin+`
+#tools [data-act=calculator]{background:#ffffff1c;font-weight:bold;gap:5px;padding-inline:10px}
+#tools [data-act=calculator][aria-expanded=true]{background:#fff;color:#005788}
+@media(max-width:440px){#tools [data-act=calculator]>span{display:inline}#tools [data-act=calculator]{padding-inline:4px}#tools button[data-act=flag]>span{display:none}#scheme{max-width:115px}}
+`;
     root.innerHTML='<div id="uBody" class="ucBody" lang="en-GB"><div id="screen" aria-label="UCAT Placement Test"><header id="titlebar"></header><div id="tools" role="toolbar" aria-label="Test tools"></div><main id="main" tabindex="-1"></main><footer id="footer"></footer></div><div id="floating"></div><div id="dialogs"></div><div id="live" class="sr-only" aria-live="polite"></div></div>';
     const css=document.createElement('link');css.rel='stylesheet';css.href='equations.css';root.prepend(css,style);screen=by('screen');
     queue=null;step=0;filter='All';isReview=false;calc=new TestCalculator.Calculator();currentDialog='';
