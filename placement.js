@@ -736,33 +736,81 @@ function familyCard100(f,i){
  </svg><span>${f}<small id="count100-${i}">${soon?'เร็ว ๆ นี้':n+' วิชา'}</small></span>
  ${soon?'':'<i aria-hidden="true">'+(filterFamily===f?'✓':'›')+'</i>'}</button>`;
 }
-function reveal100(){
- const active=document.querySelector('.types97 [aria-pressed=true]');
- if(!active)return;
- active.focus({preventScroll:true});
- const heading=document.querySelector('.landing8 .heading8');
- if(heading&&heading.getBoundingClientRect().bottom>innerHeight-245)heading.scrollIntoView({block:'start'});
+let subjectPage=false;
+function validFamily(f){
+ return !!f&&Object.values(sets).some(s=>s.family===f);
 }
+function pickerFromURL(){
+ const f=new URL(location.href).searchParams.get('exam');
+ return validFamily(f)?f:'';
+}
+function pickerURL(f){
+ const url=new URL(location.href);
+ if(f)url.searchParams.set('exam',f);else url.searchParams.delete('exam');
+ return url;
+}
+function renderPicker(f){
+ subjectPage=!!f;
+ if(f)filterFamily=f;
+ else if(!student&&!selections.length)filterFamily='';
+ go('home');
+ app.querySelector('.landing8 h1')?.focus({preventScroll:true});
+}
+function openSubjects(f){
+ if(!validFamily(f)||!signed.practice||view!=='home'||subjectPage)return;
+ if((student||selections.length)&&filterFamily&&filterFamily!==f)return;
+ history.pushState({igniteSubjects:f},'',pickerURL(f));
+ renderPicker(f);
+}
+function backToTypes(){
+ if(!signed.practice||view!=='home'||!subjectPage)return;
+ if(history.state?.igniteSubjects===filterFamily&&history.length>1){history.back();return}
+ history.replaceState(null,'',pickerURL(''));
+ renderPicker('');
+}
+function restorePicker(){
+ if(!signed.practice)return;
+ const requested=pickerFromURL();
+ if(requested&&(!student||!filterFamily||requested===filterFamily))filterFamily=requested;
+ subjectPage=!!filterFamily;
+ if(subjectPage&&requested!==filterFamily)history.replaceState(null,'',pickerURL(filterFamily));
+}
+window.addEventListener('popstate',()=>{
+ if(!signed.practice||!readyToPick||registering)return;
+ if(view==='register')changeSubject();
+ if(view!=='home')return;
+ const requested=pickerFromURL();
+ if(requested&&(student||selections.length)&&filterFamily&&requested!==filterFamily){
+   history.replaceState(null,'',pickerURL(''));
+   renderPicker('');
+ }else renderPicker(requested);
+});
 function home(){
  if(!signed.practice)return assignedHome();
  const families=['SAT','CU-ATS','CU-AAT','TBAT','ACT','UCAT','AKAT','IELTS'];
  const ids=Object.keys(sets).filter(id=>sets[id].family===filterFamily);
  const total=selections.reduce((n,k)=>n+(counts[k]?minutesFor(k,counts[k]):0),0);
  const pending=Object.keys(data).filter(k=>sets[k]&&!data[k].receipt);
- return `<div class="wrap landing8">${student?studentBar():''}
+ const intro=subjectPage
+   ?(student?'เลือกวิชาเพื่อเริ่มสอบ ทำต่อ หรือดูผลสอบ':ids.length>1?'เลือกได้หลายวิชา แล้วกดลงทะเบียนต่อ':'เลือกวิชาด้านล่าง แล้วกดลงทะเบียนต่อ')
+   :(student?'เลือกประเภทที่ลงทะเบียนไว้เพื่อทำข้อสอบหรือดูผล':'เลือกได้หลายวิชาในประเภทเดียวกัน ลงทะเบียนครั้งเดียว รับผลพร้อมคอร์สแนะนำ');
+ return `<div class="wrap landing8${subjectPage?' subpage103':''}">${student?studentBar():''}
+ ${subjectPage?'<button type="button" class="back103" data-a="types103">'+glyph8('M20 12H4m6-6-6 6 6 6',20)+' กลับไปเลือกประเภทการสอบ</button>':''}
  <section class="banner8"><div><b class="over8"><i class="dots96"></i> IGNITE PLACEMENT TEST HUB</b>
- <h1>${filterFamily?'เลือกวิชาที่ต้องการสอบ':'เลือกประเภทการสอบ'}</h1><p>${student?'ดูผลสอบ ทำข้อที่ค้างไว้ หรือเลือกวิชาใหม่เพื่อเริ่มสอบ':'เลือกได้หลายวิชาในประเภทเดียวกัน ลงทะเบียนครั้งเดียว รับผลพร้อมคอร์สแนะนำ'}</p>
+ <h1 tabindex="-1">${subjectPage?'เลือกวิชาสอบ '+filterFamily:'เลือกประเภทการสอบ'}</h1><p>${intro}</p>
  <div class="flow8"><b>1</b> เลือกวิชา <i></i><b>2</b> ${student?'เตรียมสอบ':'ลงทะเบียน'} <i></i><b>3</b> ทำข้อสอบ <i></i><b>4</b> รับผล</div></div>${art8}</section>
  ${pending.length?'<div class="pending8">'+pending.map(k=>'<button class="soft" data-a="open" data-id="'+k+'">'+sets[k].title+' · '+(data[k].done?'ตรวจการส่ง':'ทำต่อข้อ '+(data[k].at+1))+' →</button>').join('')+'</div>':''}
+ ${!subjectPage?`
  <h2 class="title97">${student?'ประเภทการสอบที่ลงทะเบียน':'ประเภทการสอบ'}</h2>
  <div class="tabs8 types97" aria-label="ประเภทการสอบ" role="group">${families.map(familyCard100).join('')}</div>
  ${student?'<p>หากต้องการเปลี่ยนประเภทสอบ ให้จบการใช้งานแล้วลงทะเบียนใหม่</p>':''}
- ${filterFamily?`
- <div class="heading8"><h2>${filterFamily} ${ids.length?'<span>'+ids.length+' วิชา</span>':''}</h2><small>ข้อสอบตัวอย่าง</small></div>
+ ${!student&&selections.length?'<p class="kept103">เลือก '+filterFamily+' ไว้ '+selections.length+' วิชา · กดที่การ์ดเดิมเพื่อเลือกต่อ</p>':''}
+ `:`
+ <div class="heading8"><h2>วิชาที่เปิดสอบ ${ids.length?'<span>'+ids.length+' วิชา</span>':''}</h2><small>ข้อสอบตัวอย่าง</small></div>
  ${bankStatus==='error'?'<div class="bankNotice" role="alert">โหลดวิชาไม่สำเร็จ <button class="soft" data-a="refresh">ลองอีกครั้ง</button></div>':''}
  <div class="subjects102">${ids.map(subjectButton).join('')}</div>
  <p class="lessonNote">ใช้ผลเพื่อวางแผนการเรียนเบื้องต้นเท่านั้น คะแนนนี้ไม่ใช่คะแนนมาตรฐานของสนามสอบ</p>
- ${student?'':'<aside class="tray8"><div><strong aria-live="polite">เลือกแล้ว '+selections.length+' วิชา</strong><small>'+(total?'เวลารวม '+total+' นาที':'เลือกอย่างน้อย 1 วิชา')+'</small></div>'+(selections.length?'<button class="clear8" data-a="list96">ดูรายการ</button>':'')+'<button class="btn" data-a="proceed" '+(selections.length?'':'disabled')+'>ลงทะเบียนต่อ '+arrow8+'</button></aside>'}`:''}</div>`;
+ ${student?'':'<aside class="tray8"><div><strong aria-live="polite">เลือกแล้ว '+selections.length+' วิชา</strong><small>'+(total?'เวลารวม '+total+' นาที':'เลือกอย่างน้อย 1 วิชา')+'</small></div>'+(selections.length?'<button class="clear8" data-a="list96">ดูรายการ</button>':'')+'<button class="btn" data-a="proceed" '+(selections.length?'':'disabled')+'>ลงทะเบียนต่อ '+arrow8+'</button></aside>'}`}</div>`;
 }
 function list96(){
  modal('วิชาที่เลือก · '+selections.length,selections.map(k=>'<div class="pick96"><div><strong>'+html(sets[k].title)+'</strong><small>'+counts[k]+' ข้อ · '+minutesFor(k,counts[k])+' นาที</small></div><button data-a="remove96" data-id="'+k+'" aria-label="นำ '+html(sets[k].title)+' ออก">นำออก</button></div>').join('')+'<div class="actions"><button class="soft" data-a="reset8">ล้างทั้งหมด</button><button class="btn" data-a="proceed">ลงทะเบียนต่อ</button></div>');
@@ -851,7 +899,7 @@ function switchDock(open){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.open&&!dock.hidden)switchDock(false)});
 function calculator(){modal('เครื่องคิดเลขพื้นฐาน','<div class="calcdisplay" id="calcvalue" aria-live="polite">'+html(calc.display)+'</div><div class="keypad">'+['AC','⌫','±','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','='].map(c=>'<button class="'+(c==='='?'btn':'soft')+'" data-a="key" data-id="'+c+'">'+c+'</button>').join('')+'</div>')}
 function key(k){const c=calc;if(k==='AC'){calc={display:'0',base:null,op:null,fresh:true}}else if(/^[0-9.]$/.test(k)){if(c.fresh){c.display=k==='.'?'0.':k;c.fresh=false}else if(c.display.length<15&&!(k==='.'&&c.display.includes('.')))c.display=c.display==='0'&&k!=='.'?k:c.display+k}else if(k==='⌫'){c.display=c.fresh?'0':(c.display.slice(0,-1)||'0');if(c.display==='-')c.display='0';c.fresh=false}else if(k==='±'){c.display=String(-Number(c.display));c.fresh=false}else {const val=Number(c.display);if(c.op&&(!c.fresh||k==='=')){const v={'+':()=>c.base+val,'−':()=>c.base-val,'×':()=>c.base*val,'÷':()=>c.base/val}[c.op]();if(!Number.isFinite(v)){calc={display:'Error',base:null,op:null,fresh:true};el('calcvalue').textContent=calc.display;return}c.display=String(Number(v.toPrecision(12)))}c.base=Number(c.display);c.op=k==='='?null:k;c.fresh=true}el('calcvalue').textContent=calc.display}
-function goHome(){if(view==='register'){changeSubject();return}if(view==='exam'){modal('กลับหน้าเลือกวิชา?','<p>ระบบจะเก็บคำตอบไว้ เวลาของวิชานี้จะเดินต่อจนหมด</p><div class="actions"><button class="soft" data-a="close">ทำข้อต่อ</button><button class="btn" data-a="home">กลับหน้าหลัก</button></div>')}else go('home')}
+function goHome(){if(view==='home'&&signed.practice&&subjectPage){backToTypes();return}if(view==='register'){changeSubject();return}if(view==='exam'){modal('กลับหน้าเลือกวิชา?','<p>ระบบจะเก็บคำตอบไว้ เวลาของวิชานี้จะเดินต่อจนหมด</p><div class="actions"><button class="soft" data-a="close">ทำข้อต่อ</button><button class="btn" data-a="home">กลับหน้าหลัก</button></div>')}else go('home')}
 el('brand').onclick=goHome;
 document.addEventListener('selectionchange',rememberSelection);
 document.addEventListener('input',e=>{if(e.target.id==='answer'&&view==='exam'){if(checkTime()&&state().done){go('result');return}state().answers[state().at]=e.target.value.trim();save();el('saved').textContent=saveLabel();el('meter8').value=answered(state())}});
@@ -859,16 +907,18 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  switch(a){
  case 'pick':if(!filterFamily||sets[id]?.family!==filterFamily)break;if(student){choose(id)}else{selections=selections.includes(id)?selections.filter(x=>x!==id):[...selections,id];paint();document.querySelector('[data-id="'+id+'"][data-a="pick"]')?.focus({preventScroll:true})}break;
  case 'proceed':if(selections.length)choose(selections[0]);break;
+ case 'types103':backToTypes();break;
  case 'family':
  if(signed.practice){
    if(!Object.values(sets).some(s=>s.family===id)||student&&filterFamily&&filterFamily!==id)break;
    if(id!==filterFamily&&selections.length){
      modal('เปลี่ยนประเภทการสอบ?', '<p>หากเปลี่ยนเป็น '+html(id)+' ระบบจะล้างรายการ '+html(filterFamily)+' ที่เลือกไว้ '+selections.length+' วิชา</p><div class="actions"><button class="soft" data-a="close">ยกเลิก</button><button class="btn" data-a="switch97" data-id="'+html(id)+'">เปลี่ยนประเภท</button></div>');break;
    }
+   openSubjects(id);break;
  }
- filterFamily=id;paint();if(signed.practice){reveal100();break}document.querySelector('.tabs8 [aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'});document.querySelector('[data-a="family"][aria-pressed="true"]')?.focus({preventScroll:true});break;
+ filterFamily=id;paint();document.querySelector('.tabs8 [aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'});document.querySelector('[data-a="family"][aria-pressed="true"]')?.focus({preventScroll:true});break;
  case 'list96':list96();break;
- case 'switch97':if(signed.practice&&!student&&Object.values(sets).some(s=>s.family===id)){closeDialog();selections=[];filterFamily=id;chosen='';paint();reveal100()}break;
+ case 'switch97':if(signed.practice&&!student&&Object.values(sets).some(s=>s.family===id)){closeDialog();selections=[];chosen='';openSubjects(id)}break;
  case 'remove96':if(!student){selections=selections.filter(k=>k!==id);paint();if(selections.length)list96();else closeDialog()}break;
  case 'reset8':closeDialog();if(!student){selections=[];paint()}break;
  case 'help8':modal('วิธีทำ Placement Test','<p>1. เลือกประเภทการสอบและหนึ่งวิชาขึ้นไปในประเภทเดียวกัน แล้วกดลงทะเบียนต่อ หากได้รับลิงก์เฉพาะกลุ่ม ให้เลือกงานที่ได้รับมอบหมาย</p><p>2. กรอกข้อมูลและตรวจอีเมลที่จะใช้รับคะแนน กดเริ่มสอบเมื่อพร้อมเท่านั้น</p><p>3. จับเวลาแยกแต่ละวิชา ปักข้อที่ต้องการทบทวน แล้วตรวจคำตอบก่อนส่ง เมื่อหมดเวลาระบบจะส่งอัตโนมัติ</p><p>คำตอบเก็บในแท็บนี้ระหว่างสอบ เวลาเดินต่อแม้รีเฟรช โปรดอย่าปิดแท็บ และกดจบการใช้งานเมื่อเสร็จหากใช้เครื่องร่วมกัน</p><button class="btn" data-a="close">เข้าใจแล้ว</button>');break;
@@ -909,7 +959,7 @@ async function init(){
  try{
   const res=await accountFetch('/api/session');
   if(!res.ok)throw Error();
-  identify(await res.json());restore();readyToPick=true;paint();
+  identify(await res.json());restorePicker();restore();readyToPick=true;paint();
   if(signed.practice)await refreshBank();else await refreshTasks();
   resumeSubmissions();
  }catch{app.innerHTML='<div class="wrap surface result"><h1>เปิดรอบสอบไม่ได้</h1><p>ตรวจอินเทอร์เน็ตแล้วลองใหม่ หากลิงก์งานหมดอายุหรือถูกใช้แล้ว กรุณาขอลิงก์ใหม่จากทีมวิชาการ</p><button class="btn" id="reloadPortal">ลองใหม่</button> <button class="soft" id="resetPortal">เปิดหน้าวิชาทั่วไป</button></div>';el('reloadPortal').onclick=()=>location.reload();el('resetPortal').onclick=logout;}
