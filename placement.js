@@ -760,21 +760,34 @@ function home(){
  ${filterFamily?`
  <div class="heading8"><h2>${filterFamily} ${ids.length?'<span>'+ids.length+' วิชา</span>':''}</h2><small>ข้อสอบตัวอย่าง</small></div>
  ${bankStatus==='error'?'<div class="bankNotice" role="alert">โหลดวิชาไม่สำเร็จ <button class="soft" data-a="refresh">ลองอีกครั้ง</button></div>':''}
- <div class="subjectGrid grid8">${ids.map(subjectButton).join('')}</div>
+ <div class="subjects102">${ids.map(subjectButton).join('')}</div>
  <p class="lessonNote">ใช้ผลเพื่อวางแผนการเรียนเบื้องต้นเท่านั้น คะแนนนี้ไม่ใช่คะแนนมาตรฐานของสนามสอบ</p>
  ${student?'':'<aside class="tray8"><div><strong aria-live="polite">เลือกแล้ว '+selections.length+' วิชา</strong><small>'+(total?'เวลารวม '+total+' นาที':'เลือกอย่างน้อย 1 วิชา')+'</small></div>'+(selections.length?'<button class="clear8" data-a="list96">ดูรายการ</button>':'')+'<button class="btn" data-a="proceed" '+(selections.length?'':'disabled')+'>ลงทะเบียนต่อ '+arrow8+'</button></aside>'}`:''}</div>`;
 }
 function list96(){
  modal('วิชาที่เลือก · '+selections.length,selections.map(k=>'<div class="pick96"><div><strong>'+html(sets[k].title)+'</strong><small>'+counts[k]+' ข้อ · '+minutesFor(k,counts[k])+' นาที</small></div><button data-a="remove96" data-id="'+k+'" aria-label="นำ '+html(sets[k].title)+' ออก">นำออก</button></div>').join('')+'<div class="actions"><button class="soft" data-a="reset8">ล้างทั้งหมด</button><button class="btn" data-a="proceed">ลงทะเบียนต่อ</button></div>');
 }
+const subjectArt102={
+ math:'<g transform="rotate(-8 40 40)"><rect x="19" y="12" width="42" height="56" rx="6" fill="white"/><rect x="25" y="18" width="30" height="12" rx="2" fill="#a5d4f2" stroke="#18639c"/><path d="M26 40h9m-4.5-4.5v9M45 40h9M27 52l7 7m0-7-7 7"/><path d="M45 53h9m-9 6h9" stroke="#18639c"/></g>',
+ verbal:'<path d="M10 23q15-6 30 4 15-10 30-4v38q-15-5-30 3-15-8-30-3Z" fill="#a5d4f2" stroke="#18639c"/><path d="M15 17q14-3 25 6 11-9 25-6v37q-13-2-25 6-12-8-25-6Z" fill="white"/><path d="M40 23v37M22 29l11 3m-11 6 9 2m-9 7 11 2" stroke="#18639c"/><path d="m47 46 2-9 17-23 7 5-18 23Z" fill="#a5d4f2"/><path d="m49 37 6 5m8-24 7 5"/>',
+ physics:'<circle cx="40" cy="40" r="7" fill="#861819" stroke="white"/><ellipse cx="40" cy="40" rx="32" ry="12" transform="rotate(-44 40 40)" stroke="#18639c"/><ellipse cx="40" cy="40" rx="32" ry="12" transform="rotate(44 40 40)"/><circle cx="19" cy="62" r="4.5" fill="#18639c" stroke="white" stroke-width="2"/><circle cx="62" cy="62" r="4.5" fill="#861819" stroke="white" stroke-width="2"/>',
+ chemistry:familyArt100['CU-ATS'],
+ biology:familyArt100.TBAT,
+ science:'<path d="M45 24a20 20 0 1 1-10 35l6-7a11 11 0 1 0 4-20Z" fill="#a5d4f2" stroke="#18639c"/><path d="M22 65h41M44 62v3M15 47h27" stroke-width="4"/><g transform="rotate(32 36 27)"><path d="M32 16V9h8v7M30 9h12M33 37v6h6v-6" stroke="#18639c"/><rect x="29" y="16" width="14" height="21" rx="2" fill="white"/></g><circle cx="45" cy="27" r="5" fill="white" stroke="#18639c"/>'
+};
 function subjectButton(id){
  const s=sets[id],a=data[id],n=a?.edition?.items?.length||counts[id],ready=n||a,sel=selections.includes(id)&&!student;
  const status=a?.receipt?'ดูผล '+a.receipt.score+'/'+a.receipt.total_questions:a?.done?'ตรวจการส่ง':a?'ทำต่อ':!ready?(bankStatus==='loading'?'กำลังโหลด…':'ยังไม่เปิดสอบ'):'';
- return `<button class="tile8 t-${s.type}" data-a="pick" ${student?'':'aria-pressed="'+sel+'"'} data-id="${id}" aria-label="${s.title} ${status||n+' ข้อ '+minutesFor(id,n)+' นาที'}" ${ready?'':'disabled'}>
- <span class="symbol8"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${paths[s.type]}</svg></span>
- <span class="family96">${s.part?s.family:""}</span><span class="check8">${student?arrow8:sel?glyph8('M5 12l5 5L19 7'):''}</span>
+ const time=n?minutesFor(id,n):0;
+ const art=subjectArt102[s.type]||familyArt100[s.family];
+ const detail=n?`<small class="meta102"><em>${paper8}${n} ข้อ</em><em>${clock8}${time} นาที</em></small>`:'';
+ return `<button class="subject102 t-${s.type}" data-a="pick" ${student?'':'aria-pressed="'+sel+'"'} data-id="${id}" aria-label="${s.title} ${status||n+' ข้อ '+time+' นาที'}" ${ready?'':'disabled'}>
+ <svg class="art102" aria-hidden="true" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+ <circle cx="40" cy="40" r="37" fill="var(--tint)" stroke="none"/>${art}
+ </svg>
  <strong>${(s.part||s.title).replace('Reading and Writing','Reading &amp; Writing')}</strong>
- <span class="info8">${status||paper8+' '+n+' ข้อ <i></i>'+clock8+' '+minutesFor(id,n)+' นาที'}</span></button>`
+ ${detail}${status?'<small class="status102">'+status+'</small>':''}
+ <span class="corner102" aria-hidden="true">${student?arrow8:sel?glyph8('M5 12l5 5L19 7'):''}</span></button>`
 }
 function minutesFor(id,n){return Math.max(1,Math.ceil(sets[id].minutes*n/5))}
 function choose(id){
