@@ -481,7 +481,7 @@ const mark96=document.querySelector('#brand svg');
 if(mark96){const icon=mark96.cloneNode(true);icon.setAttribute('width','360');icon.setAttribute('height','175');logo96.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(icon))}
 function pdf8(r){
  const m=insights91(r,state()),pages=[],canvas=document.createElement('canvas');canvas.width=1240;canvas.height=1754;
- const c=canvas.getContext('2d'),ink='#252341',muted='#605e78',purple='#5741b3',mint='#1d806d',orange='#a55013';
+ const c=canvas.getContext('2d'),ink='#262930',muted='#555962',purple='#861819',mint='#18639c',orange='#a55013';
  const bytes=str=>Uint8Array.from(atob(str),x=>x.charCodeAt(0));
  const font=(s,b)=>{c.font=(b?'bold ':'')+s+'px "Segoe UI",Tahoma,Arial,sans-serif'};
  function label(str,x,y,s=26,color=ink,b=false,w=1090,align='left'){
@@ -515,18 +515,18 @@ function pdf8(r){
    label(r.title+'  ·  '+student.name,70,151,34,ink,true,735);
    label(m.pct+'   /   '+m.level,1170,151,26,purple,true,342,'right');y=205;return;
   }
-  const g=c.createLinearGradient(65,130,1170,370);g.addColorStop(0,'#30205e');g.addColorStop(1,'#5741b4');box(65,120,1110,290,g,32);
+  const g=c.createLinearGradient(65,130,1170,370);g.addColorStop(0,'#5c050d');g.addColorStop(1,'#861819');box(65,120,1110,290,g,32);
   function ring(n,color){c.lineWidth=19;c.beginPath();c.arc(213,264,101,-Math.PI/2,2*Math.PI*n-Math.PI/2);c.strokeStyle=color;c.stroke()}
-  ring(1,'#645599');if(m.score)ring(m.score/m.total,'#77e3cb');
-  label(m.pct,213,266,47,'white',true,164,'center');label('คะแนนรวม',213,306,22,'#e8e4ff',false,170,'center');
+  ring(1,'#645599');if(m.score)ring(m.score/m.total,'#99d6ff');
+  label(m.pct,213,266,47,'white',true,164,'center');label('คะแนนรวม',213,306,22,'#ffe7e6',false,170,'center');
   label(r.title,365,202,51,'white',true,740);
-  label(student.name+(student.code?'  ·  '+student.code:''),365,255,27,'#eeeaff',false,755);
-  label('ระดับ  '+m.level,365,316,34,'#ffe19b',true,750);
+  label(student.name+(student.code?'  ·  '+student.code:''),365,255,27,'#f8e8e9',false,755);
+  label('ระดับ  '+m.level,365,316,34,'#ffffff',true,750);
   label('ถูก '+m.score+' / '+m.total+' ข้อ      ผิด '+m.wrong+' ข้อ      เว้น '+m.blank+' ข้อ',365,369,26,'white');
   y=437;
  }
  function finish(){
-  box(68,1633,1104,2,'#e6e3ef',0);
+  box(68,1633,1104,2,'#dedee1',0);
   label('ระดับรวมตามเกณฑ์วิชา · จุดแข็งตั้งแต่ 70% ต่อทักษะ · ใช้เพื่อวางแผนการเรียน',68,1686,21,muted,false,960);
   label('หน้า '+(pages.length+1),1172,1686,22,purple,true,145,'right');
   pages.push(bytes(canvas.toDataURL('image/jpeg',.94).split(',')[1]));
@@ -535,7 +535,7 @@ function pdf8(r){
   label('ผลรายทักษะ',68,y,33,ink,true);label('จำนวนข้อที่ถูก / ทั้งหมด',1170,y,23,muted,false,620,'right');y+=53;
  }
  head();
- block('คอร์สแนะนำ  ·  '+(r.course||'สอบถามทีม Academic'),r.courseNote||('แนะนำจากผลสอบ '+r.title+' รอบนี้ตามเกณฑ์ของทีม Academic'),'#e4f7f1',mint);
+ block('คอร์สแนะนำ  ·  '+(r.course||'สอบถามทีม Academic'),r.courseNote||('แนะนำจากผลสอบ '+r.title+' รอบนี้ตามเกณฑ์ของทีม Academic'),'#e7f2fa',mint);
  y+=42;chartHead();
  for(const s of m.rows){
   const lines=wrap(s.name,675,25,true);
@@ -545,7 +545,7 @@ function pdf8(r){
   label(s.good?'จุดแข็ง':'',1004,y,23,s.good?mint:purple,true,141,'right');
   label(s.pct,1168,y,26,s.good?mint:purple,true,145,'right');
   y+=(lines.length-1)*35;
-  box(70,y+17,1100,15,'#edecf6');box(70,y+17,1100*s.correct/s.total,15,'#38ad94');
+  box(70,y+17,1100,15,'#eeeef0');box(70,y+17,1100*s.correct/s.total,15,'#18639c');
   y+=81;
  }
  function block(title,body,bg,color){
@@ -696,26 +696,26 @@ const glyph8=(p,w=17)=>'<svg aria-hidden="true" width="'+w+'" height="'+w+'" vie
 const clock8=glyph8('M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2'),paper8=glyph8('M6 3h9l4 4v14H5V3h1M9 10h6M9 14h6M9 18h3'),arrow8=glyph8('M4 12h16m-6-6 6 6-6 6',19);
 const art8=`<svg class="art8" viewBox="0 0 480 250" fill="none" aria-hidden="true">
 <defs>
-<linearGradient id="wing96" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#b6dcff"/></linearGradient>
-<linearGradient id="tail96"><stop stop-color="#9062ff" stop-opacity="0"/><stop offset="1" stop-color="#ff736f"/></linearGradient>
-<linearGradient id="blue96"><stop stop-color="#6275ed" stop-opacity="0"/><stop offset="1" stop-color="#45cfff"/></linearGradient>
+<linearGradient id="wing96" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#aed2ed"/></linearGradient>
+<linearGradient id="tail96"><stop stop-color="#423177" stop-opacity="0"/><stop offset="1" stop-color="#f2a7a6"/></linearGradient>
+<linearGradient id="blue96"><stop stop-color="#4686bc" stop-opacity="0"/><stop offset="1" stop-color="#99d6ff"/></linearGradient>
 <pattern id="grid96" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#ffffff" opacity=".22"/></pattern>
 <path id="spark96" d="M0-14Q1-1 13 0 1 1 0 14-1 1-13 0-1-1 0-14Z"/>
 </defs>
 <path fill="url(#grid96)" d="M45 9h423v236H45z"/>
-<circle cx="300" cy="126" r="113" fill="#b5aeff" opacity=".12"/><circle cx="300" cy="126" r="139" stroke="#fff" opacity=".16"/>
-<ellipse cx="268" cy="135" rx="208" ry="71" transform="rotate(-22 268 135)" stroke="#d5d3ff" stroke-width="1.4" stroke-dasharray="4 6" opacity=".66"/>
+<circle cx="300" cy="126" r="113" fill="#f5c9cc" opacity=".12"/><circle cx="300" cy="126" r="139" stroke="#fff" opacity=".16"/>
+<ellipse cx="268" cy="135" rx="208" ry="71" transform="rotate(-22 268 135)" stroke="#f5c9cc" stroke-width="1.4" stroke-dasharray="4 6" opacity=".66"/>
 <path d="M-40 233Q74 280 236 132Q109 298-40 270Z" fill="url(#blue96)"/><path d="M0 218Q104 237 236 132Q113 263 0 245Z" fill="url(#tail96)"/>
-<path d="M108 228Q159 209 229 151" stroke="#ffe480" stroke-width="3" stroke-linecap="round"/>
+<path d="M108 228Q159 209 229 151" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
 <g transform="translate(6 -7)">
-<path d="M139 118 404 43 291 214 246 174 210 194 203 143Z" fill="#241950" opacity=".22" transform="translate(4 8)"/>
-<path d="M139 118 404 43 206 146Z" fill="url(#wing96)"/><path d="M206 146 404 43 231 160 210 194Z" fill="#7292e9"/><path d="M210 194 231 160 265 170Z" fill="#3747ac"/>
+<path d="M139 118 404 43 291 214 246 174 210 194 203 143Z" fill="#47050b" opacity=".22" transform="translate(4 8)"/>
+<path d="M139 118 404 43 206 146Z" fill="url(#wing96)"/><path d="M206 146 404 43 231 160 210 194Z" fill="#4686bc"/><path d="M210 194 231 160 265 170Z" fill="#18639c"/>
 <path d="M227 150 404 43 291 214Z" fill="url(#wing96)"/><path d="M227 150 404 43 283 134Z" fill="white" opacity=".75"/>
-<path d="m291 214 4-10 109-161" stroke="#91b8fb" stroke-width="2"/><path d="m304 170 25-34-39 20Z" fill="#f05c74"/>
+<path d="m291 214 4-10 109-161" stroke="#aed2ed" stroke-width="2"/><path d="m304 170 25-34-39 20Z" fill="#ad2931"/>
 </g>
-<g fill="#ffe889"><use href="#spark96" x="134" y="62"/><use href="#spark96" x="387" y="170"/></g>
+<g fill="#ffffff"><use href="#spark96" x="134" y="62"/><use href="#spark96" x="387" y="170"/></g>
 <g fill="white"><use href="#spark96" transform="translate(217 28) scale(.58)"/><use href="#spark96" transform="translate(65 153) scale(.67)"/><use href="#spark96" transform="translate(344 212) scale(.65)"/></g>
-<circle cx="105" cy="213" r="5" fill="#ff8077"/><circle cx="432" cy="121" r="8" fill="#6fe8e5"/><circle cx="162" cy="41" r="4" fill="#f390a7"/>
+<circle cx="105" cy="213" r="5" fill="#f2a7a6"/><circle cx="432" cy="121" r="8" fill="#99d6ff"/><circle cx="162" cy="41" r="4" fill="#f2a7a6"/>
 </svg>`;
 function home(){
  if(!signed.practice)return assignedHome();
