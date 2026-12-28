@@ -184,9 +184,8 @@ function registrationPage(){
     '<label class="wide">โรงเรียน<input name="school" required maxlength="160" placeholder="ชื่อโรงเรียนหรือสถาบัน"></label>'+
     '<label>ระดับชั้น<select name="grade_level" required><option value="" disabled selected>เลือกระดับชั้น</option>'+
     levels.map(v=>'<option>'+v+'</option>').join('')+'</select></label>'+
-    '<label>รหัสนักเรียน <span>(ถ้ามี)</span><input name="student_code" maxlength="40" placeholder="เว้นว่างเพื่อรับรหัสใหม่"></label>'+
     '<label>ชื่อเล่น<input name="nickname" required maxlength="80"></label>'+
-    '<label>เบอร์โทรศัพท์ <span>(ไม่บังคับ)</span><input name="phone" type="tel" maxlength="30"></label>'+
+    '<label class="wide">เบอร์โทรศัพท์<input name="phone" type="tel" maxlength="30"></label>'+
     '<label class="wide">เป้าหมายการเรียน <span>(ไม่บังคับ)</span><input name="goal" maxlength="180" placeholder="เช่น เตรียมสมัครคณะวิศวกรรมศาสตร์"></label>'+
     '<div class="wide sub96">ช่องทางรับผลสอบ</div><label>อีเมลรับคะแนน<input name="email" autocomplete="email" required type="email" maxlength="254" placeholder="name@example.com" autocapitalize="none" spellcheck="false"></label>'+
     '<label>กรอกอีเมลซ้ำ<input name="email_again" required type="email" maxlength="254" autocapitalize="none" spellcheck="false"></label>'+
@@ -206,10 +205,10 @@ async function registerStudent(form){
   const error=el('regError'),submit=form.querySelector('button'),fields=form.querySelector('fieldset');
   error.textContent='';
   if(!form.elements.ack95.checked){error.textContent='โปรดตรวจสอบอีเมลและอ่านข้อมูลก่อนลงทะเบียน';return}
-  const body={};
-  for(const name of ['first_name','last_name','school','grade_level','email','email_again','student_code','nickname','phone','goal']){
+  const body={p_student_code:''}; // The server assigns a student code.
+  for(const name of ['first_name','last_name','school','grade_level','email','email_again','nickname','phone','goal']){
     const field=form.elements[name],value=field.value.trim();
-    if((!['student_code','phone','goal'].includes(name)&&!value)||(name==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))){
+    if((!['phone','goal'].includes(name)&&!value)||(name==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))){
       error.textContent=name==='email'?'กรุณากรอกอีเมลให้ครบ เช่น name@example.com':'กรุณากรอกข้อมูลให้ครบ';
       field.focus();return;
     }
