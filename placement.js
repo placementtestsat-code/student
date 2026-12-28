@@ -169,14 +169,14 @@ document.getElementById('signout').addEventListener('click',logout);
 function registrationPage(){
   const levels=['ม.1','ม.2','ม.3','ม.4','ม.5','ม.6','Grade 7','Grade 8','Grade 9','Grade 10','Grade 11','Grade 12','จบมัธยมศึกษาแล้ว','อื่น ๆ'];
   return '<div class="wrap regWrap"><button class="regBack" data-a="change">← เปลี่ยนวิชาสอบ</button><div class="regBox surface"><section class="hero intro">'+
-    '<div class="heroContent"><span class="eyebrow" lang="en">PLACEMENT TEST &nbsp; / &nbsp; 02</span><h1>วิชาที่เลือก</h1>'+
+    '<div class="heroContent"><span class="eyebrow" lang="en">STEP 02 &nbsp; / &nbsp; REGISTRATION</span><h1>วิชาที่เลือก</h1>'+
     (selectedJob?'<p>'+html(selectedJob.room+' · '+selectedJob.title)+'</p>':'')+
     '<ul>'+(selectedJob?[chosen]:selections).map(k=>'<li>'+html(sets[k].title)+' <small>'+(selectedJob?selectedJob.total:counts[k])+' ข้อ · '+minutesFor(k,selectedJob?selectedJob.total:counts[k])+' นาที</small></li>').join('')+'</ul>'+art8+'</div></section>'+
     '<form id="registration" autocomplete="off"><h2>ลงทะเบียนผู้สอบ</h2>'+
     '<p class="muted">ลงทะเบียนครั้งเดียว ใช้ข้อมูลนี้ได้ทุกวิชา ระบบจะเริ่มจับเวลาเมื่อคุณกดเริ่มสอบ</p>'+
     '<fieldset class="regFields"><legend class="srOnly">ข้อมูลผู้สอบ</legend>'+
-    '<label>ชื่อ<input name="first_name" required maxlength="80" placeholder="ชื่อจริง"></label>'+
-    '<label>นามสกุล<input name="last_name" required maxlength="80" placeholder="นามสกุล"></label>'+
+    '<div class="wide sub96">ข้อมูลผู้สอบ</div><label>ชื่อ<input name="first_name" autocomplete="given-name" required maxlength="80" placeholder="ชื่อจริง"></label>'+
+    '<label>นามสกุล<input name="last_name" autocomplete="family-name" required maxlength="80" placeholder="นามสกุล"></label>'+
     '<label class="wide">โรงเรียน<input name="school" required maxlength="160" placeholder="ชื่อโรงเรียนหรือสถาบัน"></label>'+
     '<label>ระดับชั้น<select name="grade_level" required><option value="" disabled selected>เลือกระดับชั้น</option>'+
     levels.map(v=>'<option>'+v+'</option>').join('')+'</select></label>'+
@@ -184,7 +184,7 @@ function registrationPage(){
     '<label>ชื่อเล่น<input name="nickname" required maxlength="80"></label>'+
     '<label>เบอร์โทรศัพท์ <span>(ไม่บังคับ)</span><input name="phone" type="tel" maxlength="30"></label>'+
     '<label class="wide">เป้าหมายการเรียน <span>(ไม่บังคับ)</span><input name="goal" maxlength="180" placeholder="เช่น เตรียมสมัครคณะวิศวกรรมศาสตร์"></label>'+
-    '<label>อีเมลรับคะแนน<input name="email" required type="email" maxlength="254" placeholder="name@example.com" autocapitalize="none" spellcheck="false"></label>'+
+    '<div class="wide sub96">ช่องทางรับผลสอบ</div><label>อีเมลรับคะแนน<input name="email" autocomplete="email" required type="email" maxlength="254" placeholder="name@example.com" autocapitalize="none" spellcheck="false"></label>'+
     '<label>กรอกอีเมลซ้ำ<input name="email_again" required type="email" maxlength="254" autocapitalize="none" spellcheck="false"></label>'+
     '</fieldset><p class="regHelp">'+(selectedJob?'ใช้อีเมลที่ทีมวิชาการระบุในงานนี้เท่านั้น ':'')+'ใช้เฉพาะอีเมลของคุณ ระบบส่งคะแนนและคอร์สแนะนำไปยังที่อยู่ที่กรอกโดยไม่ใช้ OTP เมื่อใช้เครื่องร่วมกัน โปรดกดจบการใช้งานหลังสอบ</p><details class="privacy95"><summary>ข้อมูลส่วนบุคคลและการขอแก้ไขหรือลบข้อมูล</summary><p>ทีมวิชาการ Ignite ใช้ชื่อ โรงเรียน ระดับชั้น อีเมล คำตอบ และคะแนนเพื่อลงทะเบียน ตรวจข้อสอบ วางแผนการเรียน แนะนำคอร์ส และจัดทำสถิติ เบอร์โทรและเป้าหมายการเรียนเป็นข้อมูลสมัครใจ</p><p>ข้อมูลบันทึกใน Supabase และส่งสำเนาคะแนนให้ทีมวิชาการผ่าน Google Sheets มีการสำรองข้อมูลเพื่อกู้คืนระบบ ผู้ดูแลและทีมวิชาการที่ได้รับสิทธิ์สามารถดูรายงานและส่งออก Excel ได้ อีเมลส่งผ่าน Gmail หากระบุอีเมลผิด ผู้อื่นอาจได้รับผลของคุณ</p><p>หากต้องการสอบถามระยะเวลาเก็บข้อมูล ขอเข้าถึง แก้ไข หรือลบข้อมูล โปรดติดต่อ placementtestsat@gmail.com พร้อมรหัสผู้สอบ โดยไม่ส่งรหัสผ่าน หากยังไม่บรรลุนิติภาวะ โปรดอ่านร่วมกับผู้ปกครองก่อนลงทะเบียน</p></details><label class="accept95"><input type="checkbox" name="ack95" required> ฉันได้อ่านข้อมูลข้างต้นและตรวจสอบอีเมลรับผลแล้ว</label>'+
     '<p id="regError" role="alert"></p><button type="submit" class="btn">ลงทะเบียนและไปหน้าก่อนสอบ</button></form></div></div>';
@@ -310,7 +310,7 @@ async function offerStart(id,retake=false){
   const set=availableSection(id);
   proposed={id,set,revision:liveBank.revision,registrationId:student.id};
   if(id==='ucat')return showUcatBefore(set,'',retake?'การสอบใหม่จะแทนรอบเดิมในแท็บนี้ แต่ยังเก็บคะแนนเดิมในระบบ':'');
-  modal(set.title,'<p>อีเมลรับผลสอบ '+html(signed.email)+'</p><p>'+set.items.length+' ข้อ · '+set.minutes+' นาที</p><p class="hint">'+
+  modal(set.title,'<div class="pre96"><div>'+paper8+' <b>'+set.items.length+'</b> ข้อ</div><div>'+clock8+' <b>'+set.minutes+'</b> นาที</div></div><p class="email96">รับผลสอบที่ <strong>'+html(signed.email)+'</strong></p><p class="hint">'+
     (retake?'เริ่มรอบใหม่จะแทนผลเดิมในเบราว์เซอร์ คะแนนที่ส่งไว้แล้วจะยังอยู่ในระบบ':'เริ่มจับเวลาเมื่อกดเริ่มสอบ')+
     '</p><div class="actions"><button class="soft" data-a="close">กลับ</button><button class="btn" data-a="start" data-id="'+id+'">เริ่มสอบ</button></div>');
 }
@@ -450,12 +450,12 @@ function percent91(n,t){return Math.round(n*1000/t)/10+'%'}
 function report8(r,a){
  const m=insights91(r,a),next=selections.find(id=>id!==subject&&!data[id]?.receipt);
  return `<div class="wrap report8 report91">
- <div class="heading8"><div><h1>รายงานผลสอบ</h1><p>${html(student.name)}${student.code?' · '+html(student.code):''}${m.date?' · '+html(m.date):''}</p></div>
+ <div class="heading8"><div><small class="kicker96">IGNITE &nbsp; / &nbsp; STUDENT REPORT</small><h1>รายงานผลสอบ</h1><p>${html(student.name)}${student.code?' · '+html(student.code):''}${m.date?' · '+html(m.date):''}</p></div>
  <button class="btn download91" data-a="pdf8">${glyph8('M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5')} ดาวน์โหลด PDF</button></div>
  <section class="hero91"><div class="circle91" style="--score:${100*m.score/m.total}%"><div><b>${m.pct}</b><small>คะแนนรวม</small></div></div>
  <div class="title91"><small>PLACEMENT TEST${a.expired?' · หมดเวลา':''}</small><h2>${html(r.title)}</h2><span>ระดับความสามารถ</span> <b>${html(m.level)}</b></div>
  <div class="stats91"><strong>${m.score} <span>/ ${m.total} ข้อ</span></strong><div>ตอบถูก ${m.score} · ผิด ${m.wrong} · เว้น ${m.blank}</div></div></section>
- <section class="course92"><div><small>COURSE MATCH</small><h2>คอร์สแนะนำ</h2></div><div><strong>${html(r.course||'สอบถามทีม Academic')}</strong><p>${html(r.courseNote||('แนะนำจากผลสอบ '+r.title+' รอบนี้ตามเกณฑ์ของทีม Academic'))}</p></div></section>
+ <section class="course92"><div><small>RECOMMENDED COURSE</small><h2>คอร์สแนะนำ</h2></div><div><strong>${html(r.course||'สอบถามทีม Academic')}</strong><p>${html(r.courseNote||('ทีมวิชาการแนะนำคอร์สนี้จากผลสอบ '+r.title+' ของคุณ'))}</p></div></section>
  <div class="layout91"><section class="surface chart91"><h2>ผลรายทักษะ</h2>
  ${m.rows.map(s=>`<div class="row91"><div><strong>${html(s.name)}</strong><small>${s.correct} / ${s.total} ข้อ</small><b>${s.pct}</b></div><div class="bar91"><i style="width:${100*s.correct/s.total}%"></i></div><small>${s.good?'★ จุดแข็ง ':''}${s.blank?' เว้น '+s.blank+' ข้อ':''}</small></div>`).join('')||'<p>ไม่มีข้อมูลทักษะในรอบนี้</p>'}
  <p class="note91">คิดจากจำนวนข้อที่ตอบถูก รวมข้อที่เว้นไว้ในจำนวนข้อทั้งหมด ทักษะที่มีข้อสอบน้อยควรใช้เป็นแนวทางเบื้องต้น</p></section>
@@ -470,6 +470,9 @@ function report8(r,a){
  ${signed.practice?'<button class="soft" data-a="retry">ลองทำวิชานี้อีกครั้ง</button>':''}</div></div>`
 }
 // Rasterize each page locally so the PDF includes Thai glyphs without remote fonts.
+const logo96=new Image();
+const mark96=document.querySelector('#brand svg');
+if(mark96){const icon=mark96.cloneNode(true);icon.setAttribute('width','360');icon.setAttribute('height','175');logo96.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(icon))}
 function pdf8(r){
  const m=insights91(r,state()),pages=[],canvas=document.createElement('canvas');canvas.width=1240;canvas.height=1754;
  const c=canvas.getContext('2d'),ink='#252341',muted='#605e78',purple='#5741b3',mint='#1d806d',orange='#a55013';
@@ -500,13 +503,13 @@ function pdf8(r){
  let y;
  function head(){
   box(0,0,1240,1754,'white',0);
-  label('ignite',68,83,50,ink,true);label('PLACEMENT TEST    /    รายงานผลสอบ',246,79,23,purple,true);
+  if(logo96.naturalWidth)c.drawImage(logo96,68,30,142,69);else label('ignite',68,83,50,ink,true);label('PLACEMENT TEST    /    รายงานผลสอบ',246,79,23,purple,true);
   label(m.date||'ผลรายบุคคล',1170,78,22,muted,false,422,'right');
   if(pages.length){
    label(r.title+'  ·  '+student.name,70,151,34,ink,true,735);
    label(m.pct+'   /   '+m.level,1170,151,26,purple,true,342,'right');y=205;return;
   }
-  const g=c.createLinearGradient(65,130,1170,370);g.addColorStop(0,'#312562');g.addColorStop(1,'#6046bf');box(65,120,1110,290,g,32);
+  const g=c.createLinearGradient(65,130,1170,370);g.addColorStop(0,'#30205e');g.addColorStop(1,'#5741b4');box(65,120,1110,290,g,32);
   function ring(n,color){c.lineWidth=19;c.beginPath();c.arc(213,264,101,-Math.PI/2,2*Math.PI*n-Math.PI/2);c.strokeStyle=color;c.stroke()}
   ring(1,'#645599');if(m.score)ring(m.score/m.total,'#77e3cb');
   label(m.pct,213,266,47,'white',true,164,'center');label('คะแนนรวม',213,306,22,'#e8e4ff',false,170,'center');
@@ -579,15 +582,18 @@ function paint(){
   if(view==='register'){app.innerHTML=registrationPage();artGraph();return;}
   checkTime();
   if(view==='exam' && state().done) view='result';
+  const scroll96=app.querySelector('.tabs8')?.scrollLeft||0;
+  const reading96=app.querySelector('.workarea.rw .panel')?.scrollTop||0;
   app.innerHTML=view==='home'?home():view==='exam'?exam():results();
   document.body.dataset.stage=view;
   if(view==='exam') {
     const st=state(),hl=st.hl[st.at]||{};
     for(const segment of app.querySelectorAll('[data-seg]'))ExamText.highlight(segment,hl[segment.dataset.seg]);
+    const reading=app.querySelector('.workarea.rw .panel');if(reading)reading.scrollTop=reading96;
     tick();
   }
   if(view==='home'){
-    artGraph();
+    artGraph();const tabs=app.querySelector(".tabs8");if(tabs)tabs.scrollLeft=scroll96;
   }
 }
 
@@ -682,27 +688,29 @@ function assignedHome(){
 
 const glyph8=(p,w=17)=>'<svg aria-hidden="true" width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+p+'"/></svg>';
 const clock8=glyph8('M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2'),paper8=glyph8('M6 3h9l4 4v14H5V3h1M9 10h6M9 14h6M9 18h3'),arrow8=glyph8('M4 12h16m-6-6 6 6-6 6',19);
-const art8=`<svg class="art8" viewBox="0 0 480 245" fill="none" aria-hidden="true">
+const art8=`<svg class="art8" viewBox="0 0 480 250" fill="none" aria-hidden="true">
 <defs>
-<linearGradient id="cover" x2=".9" y2=".85"><stop stop-color="#9885ff"/><stop offset="1" stop-color="#6346d7"/></linearGradient>
-<linearGradient id="page" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e9e8ff"/></linearGradient>
-<linearGradient id="gold"><stop stop-color="#ffac28"/><stop offset=".45" stop-color="#ffe586"/><stop offset="1" stop-color="#ff972a"/></linearGradient>
-<filter id="shade8" x="-50%" y="-50%" width="200%" height="220%"><feDropShadow dx="3" dy="10" stdDeviation="8" flood-color="#2c185d" flood-opacity=".21"/></filter>
-<pattern id="mesh8" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 24V0H24" stroke="#c8bef8" stroke-width=".9"/></pattern>
+<linearGradient id="wing96" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#b6dcff"/></linearGradient>
+<linearGradient id="tail96"><stop stop-color="#9062ff" stop-opacity="0"/><stop offset="1" stop-color="#ff736f"/></linearGradient>
+<linearGradient id="blue96"><stop stop-color="#6275ed" stop-opacity="0"/><stop offset="1" stop-color="#45cfff"/></linearGradient>
+<pattern id="grid96" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#ffffff" opacity=".22"/></pattern>
+<path id="spark96" d="M0-14Q1-1 13 0 1 1 0 14-1 1-13 0-1-1 0-14Z"/>
 </defs>
-<circle cx="280" cy="135" r="154" fill="url(#mesh8)"/>
-<path d="M45 186C-15 111 356-9 424 51S206 249 68 200" stroke="#ad96f0" stroke-dasharray="5 7" stroke-width="1.8"/>
-<g filter="url(#shade8)"><g transform="rotate(13 275 140)"><rect x="206" y="36" width="154" height="199" rx="13" fill="#322375"/><rect x="206" y="32" width="154" height="196" rx="13" fill="url(#cover)"/><path d="M226 34v192" stroke="#563cbb" stroke-width="3"/><path d="M243 57h95v32h-95z" fill="#eeeaff"/></g>
-<g transform="rotate(-12 218 145)"><rect x="151" y="41" width="146" height="190" rx="13" fill="#b3aeeb"/><rect x="151" y="35" width="146" height="190" rx="13" fill="url(#page)"/>
-<rect x="191" y="27" width="67" height="20" rx="7" fill="#423379"/><rect x="191" y="23" width="67" height="20" rx="7" fill="#6754b7"/><rect x="205" y="30" width="39" height="5" rx="2" fill="#aca1ff"/>
-<path d="M174 68h48" stroke="#3b316e" stroke-width="8" stroke-linecap="round"/>
-<path d="M174 82h95M208 111h59m-59 35h44m-44 35h59" stroke="#c5c3e7" stroke-width="5" stroke-linecap="round"/>
-<g fill="#c7f5e9" stroke="#35b99e" stroke-width="2"><rect x="173" y="99" width="22" height="22" rx="5"/><rect x="173" y="135" width="22" height="22" rx="5"/></g><rect x="173" y="170" width="22" height="22" rx="5" fill="#fff" stroke="#b5addf" stroke-width="2"/>
-<path d="m178 109 6 6 13-15m-19 45 6 6 13-15" stroke="#128775" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
-<g transform="translate(359 29) rotate(35)"><rect width="28" height="157" rx="5" fill="url(#gold)"/><path d="M0 155h28l-14 37z" fill="#ffdaa6"/><path d="m9 179 5 13 5-13z" fill="#31235b"/><rect width="28" height="25" rx="7" fill="#ff878a"/><path d="M0 20h28v14H0z" fill="#fff"/><path d="M0 28h28v7H0z" fill="#cbc9ec"/></g>
-<g transform="translate(73 76) rotate(-12)"><rect width="67" height="54" rx="14" fill="#422aa1"/><rect y="-4" width="67" height="54" rx="14" fill="url(#cover)"/><text x="12" y="33" font-family="Georgia" font-weight="bold" font-style="italic" font-size="30" fill="white">x²</text></g>
-<g transform="translate(361 136) rotate(12)"><circle r="29" fill="#178f8b"/><circle cy="-4" r="29" fill="#2cc6ab"/><path d="m-12-5 9 9 16-18" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="6"/></g></g>
-<path d="M114 154q3 17 18 19-15 2-18 19-2-17-18-19 16-2 18-19M406 66q2 13 14 15-12 1-14 15-1-14-14-15 13-2 14-15" fill="#ffac18"/><circle cx="69" cy="148" r="5" fill="#8c70ef"/><circle cx="389" cy="192" r="6" fill="#afa3ff"/></svg>`;
+<path fill="url(#grid96)" d="M45 9h423v236H45z"/>
+<circle cx="300" cy="126" r="113" fill="#b5aeff" opacity=".12"/><circle cx="300" cy="126" r="139" stroke="#fff" opacity=".16"/>
+<ellipse cx="268" cy="135" rx="208" ry="71" transform="rotate(-22 268 135)" stroke="#d5d3ff" stroke-width="1.4" stroke-dasharray="4 6" opacity=".66"/>
+<path d="M-40 233Q74 280 236 132Q109 298-40 270Z" fill="url(#blue96)"/><path d="M0 218Q104 237 236 132Q113 263 0 245Z" fill="url(#tail96)"/>
+<path d="M108 228Q159 209 229 151" stroke="#ffe480" stroke-width="3" stroke-linecap="round"/>
+<g transform="translate(6 -7)">
+<path d="M139 118 404 43 291 214 246 174 210 194 203 143Z" fill="#241950" opacity=".22" transform="translate(4 8)"/>
+<path d="M139 118 404 43 206 146Z" fill="url(#wing96)"/><path d="M206 146 404 43 231 160 210 194Z" fill="#7292e9"/><path d="M210 194 231 160 265 170Z" fill="#3747ac"/>
+<path d="M227 150 404 43 291 214Z" fill="url(#wing96)"/><path d="M227 150 404 43 283 134Z" fill="white" opacity=".75"/>
+<path d="m291 214 4-10 109-161" stroke="#91b8fb" stroke-width="2"/><path d="m304 170 25-34-39 20Z" fill="#f05c74"/>
+</g>
+<g fill="#ffe889"><use href="#spark96" x="134" y="62"/><use href="#spark96" x="387" y="170"/></g>
+<g fill="white"><use href="#spark96" transform="translate(217 28) scale(.58)"/><use href="#spark96" transform="translate(65 153) scale(.67)"/><use href="#spark96" transform="translate(344 212) scale(.65)"/></g>
+<circle cx="105" cy="213" r="5" fill="#ff8077"/><circle cx="432" cy="121" r="8" fill="#6fe8e5"/><circle cx="162" cy="41" r="4" fill="#f390a7"/>
+</svg>`;
 function home(){
  if(!signed.practice)return assignedHome();
  const families=['SAT','CU-ATS','CU-AAT','TBAT','ACT','UCAT','AKAT','IELTS'];
@@ -710,24 +718,27 @@ function home(){
  const total=selections.reduce((n,k)=>n+(counts[k]?minutesFor(k,counts[k]):0),0);
  const pending=Object.keys(data).filter(k=>sets[k]&&!data[k].receipt);
  return `<div class="wrap landing8">${student?studentBar():''}
- <section class="banner8"><div><b class="over8">IGNITE &nbsp; / &nbsp; PLACEMENT TEST</b>
- <h1>เลือกวิชาที่ต้องการสอบ</h1><p>${student?'ดูผลสอบ ทำข้อที่ค้างไว้ หรือเลือกวิชาใหม่เพื่อเริ่มสอบ':'เลือกได้หลายวิชา ลงทะเบียนครั้งเดียว แล้วเริ่มสอบทีละวิชา'}</p>
- <div class="flow8"><b>1</b> เลือกวิชา <i></i><b>2</b> ${student?'เตรียมสอบ':'ลงทะเบียน'} <i></i><b>3</b> ทำข้อสอบ</div></div>${art8}</section>
+ <section class="banner8"><div><b class="over8"><i class="dots96"></i> IGNITE PLACEMENT TEST</b>
+ <h1>เลือกวิชาที่ต้องการสอบ</h1><p>${student?'ดูผลสอบ ทำข้อที่ค้างไว้ หรือเลือกวิชาใหม่เพื่อเริ่มสอบ':'เลือกได้หลายวิชา ลงทะเบียนครั้งเดียว รับผลและคอร์สแนะนำหลังสอบ'}</p>
+ <div class="flow8"><b>1</b> เลือกวิชา <i></i><b>2</b> ${student?'เตรียมสอบ':'ลงทะเบียน'} <i></i><b>3</b> ทำข้อสอบ <i></i><b>4</b> รับผล</div></div>${art8}</section>
  ${pending.length?'<div class="pending8">'+pending.map(k=>'<button class="soft" data-a="open" data-id="'+k+'">'+sets[k].title+' · '+(data[k].done?'ตรวจการส่ง':'ทำต่อข้อ '+(data[k].at+1))+' →</button>').join('')+'</div>':''}
  <div class="tabs8" aria-label="ประเภทการสอบ" role="group">${['',...families].map(f=>'<button data-a="family" aria-pressed="'+(filterFamily===f)+'" data-id="'+f+'">'+(f||'ทั้งหมด')+'</button>').join('')}</div>
- <div class="heading8"><h2>${filterFamily||'วิชาทั้งหมด'} ${ids.length?'<span>'+ids.length+' วิชา</span>':''}</h2><small>ข้อสอบตัวอย่าง · คะแนนดิบ</small></div>
+ <div class="heading8"><h2>${filterFamily||'วิชาทั้งหมด'} ${ids.length?'<span>'+ids.length+' วิชา</span>':''}</h2><small>ข้อสอบตัวอย่าง</small></div>
  ${bankStatus==='error'?'<div class="bankNotice" role="alert">โหลดวิชาไม่สำเร็จ <button class="soft" data-a="refresh">ลองอีกครั้ง</button></div>':''}
  <div class="subjectGrid grid8">${ids.map(subjectButton).join('')}${!filterFamily||filterFamily==='IELTS'?'<div class="tile8 soon8"><b>IELTS</b><span>เร็ว ๆ นี้</span><small>ยังไม่เปิดสอบ</small></div>':''}</div>
  <p class="lessonNote">ใช้ผลเพื่อวางแผนการเรียนเบื้องต้นเท่านั้น คะแนนนี้ไม่ใช่คะแนนมาตรฐานของสนามสอบ</p>
- ${student?'':'<aside class="tray8"><div><strong aria-live="polite">เลือกแล้ว '+selections.length+' วิชา</strong><small>'+(total?'เวลารวม '+total+' นาที':'เลือกอย่างน้อย 1 วิชา')+'</small></div>'+(selections.length?'<button class="clear8" data-a="reset8">ล้าง</button>':'')+'<button class="btn" data-a="proceed" '+(selections.length?'':'disabled')+'>ลงทะเบียนต่อ '+arrow8+'</button></aside>'}</div>`;
+ ${student?'':'<aside class="tray8"><div><strong aria-live="polite">เลือกแล้ว '+selections.length+' วิชา</strong><small>'+(total?'เวลารวม '+total+' นาที':'เลือกอย่างน้อย 1 วิชา')+'</small></div>'+(selections.length?'<button class="clear8" data-a="list96">ดูรายการ</button>':'')+'<button class="btn" data-a="proceed" '+(selections.length?'':'disabled')+'>ลงทะเบียนต่อ '+arrow8+'</button></aside>'}</div>`;
+}
+function list96(){
+ modal('วิชาที่เลือก · '+selections.length,selections.map(k=>'<div class="pick96"><div><strong>'+html(sets[k].title)+'</strong><small>'+counts[k]+' ข้อ · '+minutesFor(k,counts[k])+' นาที</small></div><button data-a="remove96" data-id="'+k+'" aria-label="นำ '+html(sets[k].title)+' ออก">นำออก</button></div>').join('')+'<div class="actions"><button class="soft" data-a="reset8">ล้างทั้งหมด</button><button class="btn" data-a="proceed">ลงทะเบียนต่อ</button></div>');
 }
 function subjectButton(id){
  const s=sets[id],a=data[id],n=a?.edition?.items?.length||counts[id],ready=n||a,sel=selections.includes(id)&&!student;
  const status=a?.receipt?'ดูผล '+a.receipt.score+'/'+a.receipt.total_questions:a?.done?'ตรวจการส่ง':a?'ทำต่อ':!ready?(bankStatus==='loading'?'กำลังโหลด…':'ยังไม่เปิดสอบ'):'';
  return `<button class="tile8 t-${s.type}" data-a="pick" ${student?'':'aria-pressed="'+sel+'"'} data-id="${id}" aria-label="${s.title} ${status||n+' ข้อ '+minutesFor(id,n)+' นาที'}" ${ready?'':'disabled'}>
  <span class="symbol8"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${paths[s.type]}</svg></span>
- <span class="check8">${student?arrow8:sel?glyph8('M5 12l5 5L19 7'):''}</span>
- <strong>${s.title.replace('Reading and Writing','Reading &amp; Writing')}</strong>
+ <span class="family96">${s.part?s.family:""}</span><span class="check8">${student?arrow8:sel?glyph8('M5 12l5 5L19 7'):''}</span>
+ <strong>${(s.part||s.title).replace('Reading and Writing','Reading &amp; Writing')}</strong>
  <span class="info8">${status||paper8+' '+n+' ข้อ <i></i>'+clock8+' '+minutesFor(id,n)+' นาที'}</span></button>`
 }
 function minutesFor(id,n){return Math.max(1,Math.ceil(sets[id].minutes*n/5))}
@@ -750,16 +761,16 @@ function changeSubject(){
 function artGraph(){const c=el('artgraph')?.getContext('2d');if(!c)return;c.strokeStyle='#bfa367';c.lineWidth=1;for(let n=0;n<210;n+=22){c.beginPath();c.moveTo(n,0);c.lineTo(n,152);c.stroke()}for(let n=0;n<152;n+=22){c.beginPath();c.moveTo(0,n);c.lineTo(210,n);c.stroke()}c.strokeStyle='#614c31';c.lineWidth=2;c.beginPath();c.moveTo(2,125);c.lineTo(204,125);c.moveTo(48,150);c.lineTo(48,0);c.stroke();c.lineWidth=4;c.beginPath();for(let x=6;x<201;x++){const y=115-(x-99)*(x-99)/75;if(x===6)c.moveTo(x,y);else c.lineTo(x,y)}c.stroke()}
 function dataTable(t){if(!t)return '';return '<table class="datas" lang="en"><caption>'+ExamText.render(t.caption)+'</caption><thead><tr>'+t.head.map(v=>'<th scope="col">'+ExamText.render(v)+'</th>').join('')+'</tr></thead><tbody>'+t.rows.map(r=>'<tr><th scope="row">'+ExamText.render(r[0])+'</th>'+r.slice(1).map(v=>'<td>'+ExamText.render(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
 function marked(s){return ExamText.render(s)}
-function passagePanel(q,s){const h=s.hl[s.at]||{};return '<section class="panel"><div class="smallTitle">บทอ่าน</div><div class="passage" lang="en"><p data-seg="0">'+marked(q.passage,h[0])+'</p>'+(q.notes?'<ul>'+q.notes.map((v,i)=>'<li data-seg="'+(i+1)+'">'+marked(v,h[i+1])+'</li>').join('')+'</ul>':'')+'</div><div class="hltools"><button class="soft" data-a="highlight">ไฮไลต์ข้อความ</button>'+(Object.keys(h).length?'<button class="plain" data-a="clearhl">ล้างไฮไลต์ข้อนี้</button>':'')+'</div></section>'}
+function passagePanel(q,s){const h=s.hl[s.at]||{};return '<section class="panel"><div class="smallTitle readHead96">บทอ่าน<button class="link96" data-a="toQuestion96">ไปที่คำถาม ↓</button></div><div class="passage" lang="en"><p data-seg="0">'+marked(q.passage,h[0])+'</p>'+(q.notes?'<ul>'+q.notes.map((v,i)=>'<li data-seg="'+(i+1)+'">'+marked(v,h[i+1])+'</li>').join('')+'</ul>':'')+'</div><div class="hltools"><button class="soft" data-a="highlight">ไฮไลต์ข้อความ</button>'+(Object.keys(h).length?'<button class="plain" data-a="clearhl">ล้างไฮไลต์ข้อนี้</button>':'')+'</div></section>'}
 function options(q,s){return '<div class="choices" role="group" aria-label="ตัวเลือกคำตอบ">'+q.options.map((o,i)=>{const l=letters[i],cut=s.cuts[s.at].includes(l);return '<div class="choiceRow"><button class="choice '+(cut?'eliminated':'')+'" data-a="answer" data-id="'+l+'" aria-pressed="'+(s.answers[s.at]===l)+'"><span class="letter">'+l+'</span><span class="optText" lang="en">'+ExamText.render(o)+'</span></button>'+(eliminator?'<button class="cut" data-a="cut" data-id="'+l+'" aria-label="ขีดฆ่าตัวเลือก '+l+'" aria-pressed="'+cut+'">⊘</button>':'')+'</div>'}).join('')+'</div>'}
-function exam(){const s=state(),q=question(),isMath=sets[subject].type==='math',single=!q.passage||isMath;return '<div class="wrap exam8"><div class="bar"><div><div class="smallTitle">กำลังทำข้อสอบ'+studentLabel()+'</div><h1 lang="en">'+section().title+'</h1></div><div class="clock" id="clock"><time id="time"></time><button class="plain" data-a="timer">'+(s.hidden?'แสดงเวลา':'ซ่อนเวลา')+'</button></div></div><progress class="meter8" id="meter8" aria-label="จำนวนข้อที่ตอบแล้ว" max="'+s.answers.length+'" value="'+answered(s)+'"></progress><div class="tools">'+(q.options?'<button class="soft eliminate" data-a="eliminate" aria-pressed="'+eliminator+'">ขีดฆ่าตัวเลือก</button>':'')+'<button class="soft" data-a="desmos" aria-controls="mathDock" aria-expanded="'+(!dock.hidden)+'">Desmos</button><button class="soft" data-a="calc">เครื่องคิดเลข</button>'+(isMath?'<button class="soft" data-a="ref">แผ่นสูตร</button>':'')+'</div><div class="workarea '+(single?'math':'rw')+'">'+(single?'':passagePanel(q,s))+'<section class="panel"><div class="qmeta"><span class="qnum">ข้อ '+(s.at+1)+' / '+s.answers.length+'</span><button class="plain flag" data-a="flag" aria-pressed="'+s.flags[s.at]+'">'+(s.flags[s.at]?'★ ปักไว้แล้ว':'☆ ปักข้อทบทวน')+'</button></div>'+(isMath&&q.passage?'<p lang="en">'+ExamText.render(q.passage)+'</p>':'')+(single&&q.notes?'<ul>'+q.notes.map(v=>'<li>'+ExamText.render(v)+'</li>').join('')+'</ul>':'')+dataTable(q.table)+'<h2 class="stem" style="font-weight:400" lang="en" >'+ExamText.render(q.stem)+'</h2>'+(q.options?options(q,s):'<div class="numform"><label for="answer">คำตอบของคุณ</label><input class="answer" id="answer" inputmode="text" autocomplete="off" maxlength="32" placeholder="เช่น 5 หรือ 1/2" value="'+html(s.answers[s.at])+'"><p class="hint">พิมพ์เป็นจำนวนเต็ม ทศนิยม หรือเศษส่วน</p></div>')+'</section></div><div class="foot"><button class="soft" data-a="map">รายการข้อ <span aria-hidden="true">▦</span></button><span class="meta" id="saved">'+saveLabel()+'</span><div class="row"><button class="soft" data-a="prev" '+(s.at===0?'disabled':'')+'>ก่อนหน้า</button><button class="btn" data-a="'+(s.at===s.answers.length-1?'review':'next')+'">'+(s.at===s.answers.length-1?'ทบทวนก่อนส่ง':'ถัดไป')+'</button></div></div></div>'}
+function exam(){const s=state(),q=question(),isMath=sets[subject].type==='math',single=!q.passage||isMath;return '<div class="wrap exam8"><div class="bar"><div><div class="smallTitle">กำลังทำข้อสอบ'+studentLabel()+'</div><h1 lang="en">'+section().title+'</h1></div><div class="clock" id="clock"><time id="time"></time><button class="plain" data-a="timer">'+(s.hidden?'แสดงเวลา':'ซ่อนเวลา')+'</button></div></div><progress class="meter8" id="meter8" aria-label="จำนวนข้อที่ตอบแล้ว" max="'+s.answers.length+'" value="'+answered(s)+'"></progress><div class="tools">'+(q.options?'<button class="soft eliminate" data-a="eliminate" aria-pressed="'+eliminator+'">ขีดฆ่าตัวเลือก</button>':'')+'<button class="soft" data-a="desmos" aria-controls="mathDock" aria-expanded="'+(!dock.hidden)+'">Desmos</button><button class="soft" data-a="calc">เครื่องคิดเลข</button>'+(isMath?'<button class="soft" data-a="ref">แผ่นสูตร</button>':'')+'</div><div class="workarea '+(single?'math':'rw')+'">'+(single?'':passagePanel(q,s))+'<section class="panel">'+(single?'':'<button class="link96" data-a="toPassage96">↑ กลับไปบทอ่าน</button>')+'<div class="qmeta"><span class="qnum">ข้อ '+(s.at+1)+' / '+s.answers.length+'</span><button class="plain flag" data-a="flag" aria-pressed="'+s.flags[s.at]+'">'+(s.flags[s.at]?'★ ปักไว้แล้ว':'☆ ปักข้อทบทวน')+'</button></div>'+(isMath&&q.passage?'<p lang="en">'+ExamText.render(q.passage)+'</p>':'')+(single&&q.notes?'<ul>'+q.notes.map(v=>'<li>'+ExamText.render(v)+'</li>').join('')+'</ul>':'')+dataTable(q.table)+'<h2 class="stem" style="font-weight:400" lang="en" >'+ExamText.render(q.stem)+'</h2>'+(q.options?options(q,s):'<div class="numform"><label for="answer">คำตอบของคุณ</label><input class="answer" id="answer" inputmode="text" autocomplete="off" maxlength="32" placeholder="เช่น 5 หรือ 1/2" value="'+html(s.answers[s.at])+'"><p class="hint">พิมพ์เป็นจำนวนเต็ม ทศนิยม หรือเศษส่วน</p></div>')+'</section></div><div class="foot"><button class="soft" data-a="map">รายการข้อ <span aria-hidden="true">▦</span></button><span class="meta" id="saved">'+saveLabel()+'</span><div class="row"><button class="soft" data-a="prev" '+(s.at===0?'disabled':'')+'>ก่อนหน้า</button><button class="btn" data-a="'+(s.at===s.answers.length-1?'review':'next')+'">'+(s.at===s.answers.length-1?'ทบทวนก่อนส่ง':'ถัดไป')+'</button></div></div></div>'}
 function saveLabel(){return needsSave?'บันทึกได้เฉพาะหน้านี้':'ตอบแล้ว '+answered(state())+'/'+state().answers.length+(student?' · บันทึกในแท็บนี้':' · บันทึกในเครื่อง')}
 function clockText(s){const t=Math.max(0,Math.ceil((s.deadline-Date.now())/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
 function tick(){if(view!=='exam')return;checkTime();if(state().done){go('result');return}if(subject==='ucat'){IgnitePlacement.tick();return}el('time').textContent=state().hidden?'':clockText(state());el('clock').classList.toggle('urgent',state().deadline-Date.now()<=60000)}
 function mapGrid(){const s=state();return '<div class="map">'+s.answers.map((a,i)=>'<button class="num '+(a.trim()?'answered ':'')+(s.flags[i]?'flagged':'')+'" data-a="jump" data-id="'+i+'" aria-current="'+(s.at===i)+'" aria-label="ข้อ '+(i+1)+' '+(a.trim()?'ตอบแล้ว':'ยังว่าง')+(s.flags[i]?' ปักไว้':'')+'">'+(i+1)+'</button>').join('')+'</div><p class="hint">สีฟ้า = ตอบแล้ว · สีขาว = ยังว่าง · ธงสีทอง = ปักไว้</p>'}
 function review(submit){const s=state();modal(submit?'ทบทวนก่อนส่ง':'รายการข้อสอบ','<p>ตอบแล้ว <b>'+answered(s)+'</b> จาก '+s.answers.length+' ข้อ · ปักไว้ '+s.flags.filter(Boolean).length+' ข้อ</p>'+mapGrid()+(submit?'<p style="margin-top:12px">เมื่อส่งแล้วระบบจะตรวจคำตอบและบันทึกคะแนนรอบนี้</p>':'')+'<div class="actions"><button class="soft" data-a="close">ทำข้อต่อ</button><button class="btn" data-a="'+(submit?'submit':'review')+'">'+(submit?'ยืนยันส่งคำตอบ':'ทบทวนก่อนส่ง')+'</button></div>')}
 function answerText(q,a){if(!a)return 'เว้นว่าง';return q.options?a+' · '+q.options[letters.indexOf(a)]:a}
-function jump(i){if(i<0||i>=state().answers.length)return;state().at=i;save();go('exam')}
+function jump(i){const a=app.querySelector(".workarea.rw .panel");if(a)a.scrollTop=0;if(i<0||i>=state().answers.length)return;state().at=i;save();go('exam')}
 function start(id){if(!student||proposed?.registrationId!==student.id||proposed.id!==id||!proposed.revision)return;data[id]=makeSession(id);save();go('exam',id)}
 function rememberSelection(){if(view!=='exam'||!question()?.passage)return;const s=getSelection();if(!s||!s.rangeCount||s.isCollapsed)return;const r=s.getRangeAt(0),node=n=>n.nodeType===1?n:n.parentElement;const seg=node(r.startContainer).closest('[data-seg]');if(!seg||seg!==node(r.endContainer).closest('[data-seg]')){selection=null;return}const before=r.cloneRange();before.selectNodeContents(seg);before.setEnd(r.startContainer,r.startOffset);selection={seg:seg.dataset.seg,a:before.toString().length,b:before.toString().length+r.toString().length}}
 function highlight(){rememberSelection();if(!selection){say('เลือกข้อความในย่อหน้าหรือบรรทัดที่ต้องการก่อน');return}const s=state(),{seg,a,b}=selection;const h=s.hl[s.at]??={};const ranges=[...(h[seg]||[]),[a,b]].sort((x,y)=>x[0]-y[0]),merged=[];for(const pair of ranges){const last=merged.at(-1);if(last&&last[1]>=pair[0])last[1]=Math.max(last[1],pair[1]);else merged.push([...pair])}h[seg]=merged;selection=null;save();paint()}
@@ -800,8 +811,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  switch(a){
  case 'pick':if(student){choose(id)}else{selections=selections.includes(id)?selections.filter(x=>x!==id):[...selections,id];paint();document.querySelector('[data-id="'+id+'"][data-a="pick"]')?.focus({preventScroll:true})}break;
  case 'proceed':if(selections.length)choose(selections[0]);break;
- case 'family':filterFamily=id;paint();document.querySelector('[data-a="family"][aria-pressed="true"]')?.focus({preventScroll:true});break;
- case 'reset8':if(!student){selections=[];paint()}break;
+ case 'family':filterFamily=id;paint();document.querySelector('.tabs8 [aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'});document.querySelector('[data-a="family"][aria-pressed="true"]')?.focus({preventScroll:true});break;
+ case 'list96':list96();break;
+ case 'remove96':if(!student){selections=selections.filter(k=>k!==id);paint();if(selections.length)list96();else closeDialog()}break;
+ case 'reset8':closeDialog();if(!student){selections=[];paint()}break;
  case 'help8':modal('วิธีทำ Placement Test','<p>1. เลือกวิชาที่สนใจ แล้วกดลงทะเบียนต่อ หากได้รับลิงก์เฉพาะกลุ่ม ให้เลือกงานที่ได้รับมอบหมาย</p><p>2. กรอกข้อมูลและตรวจอีเมลที่จะใช้รับคะแนน กดเริ่มสอบเมื่อพร้อมเท่านั้น</p><p>3. จับเวลาแยกแต่ละวิชา ปักข้อที่ต้องการทบทวน แล้วตรวจคำตอบก่อนส่ง เมื่อหมดเวลาระบบจะส่งอัตโนมัติ</p><p>คำตอบเก็บในแท็บนี้ระหว่างสอบ เวลาเดินต่อแม้รีเฟรช โปรดอย่าปิดแท็บ และกดจบการใช้งานเมื่อเสร็จหากใช้เครื่องร่วมกัน</p><button class="btn" data-a="close">เข้าใจแล้ว</button>');break;
  case 'pdf8':if(s?.receipt)try{pdf8(s.receipt)}catch{say('สร้าง PDF ไม่สำเร็จ กรุณาลองใหม่')}break;
  case 'change':changeSubject();break;
@@ -818,6 +831,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  case 'timer':s.hidden=!s.hidden;save();paint();break;
  case 'eliminate':eliminator=!eliminator;paint();break;
  case 'cut':{const cuts=s.cuts[s.at];if(cuts.includes(id))s.cuts[s.at]=cuts.filter(l=>l!==id);else{cuts.push(id);if(s.answers[s.at]===id)s.answers[s.at]=''}save();paint();break}
+ case 'toQuestion96':app.querySelector('.workarea.rw .panel+.panel')?.scrollIntoView({block:'start'});break;
+ case 'toPassage96':app.querySelector('.workarea.rw .panel')?.scrollIntoView({block:'start'});break;
  case 'answer':s.answers[s.at]=id;s.cuts[s.at]=s.cuts[s.at].filter(l=>l!==id);save();paint();break;
  case 'prev':jump(s.at-1);break;case 'next':jump(s.at+1);break;case 'jump':jump(Number(id));break;
  case 'map':review(false);break;case 'review':review(true);break;
