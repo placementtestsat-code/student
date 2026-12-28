@@ -240,6 +240,20 @@ const state=()=>data[subject], section=()=>attemptSection(subject), question=()=
 const el=id=>document.getElementById(id);
 
 function say(s){el('alert').textContent=s;clearTimeout(say.t);say.t=setTimeout(()=>el('alert').textContent='',2400)}
+function satReference(){
+ modal('แผ่นสูตร SAT Math','<div id="satZoom"><button class="soft" aria-label="ย่อ" id="refMinus">−</button><output id="refScale" aria-live="polite">100%</output><button class="soft" aria-label="ขยาย" id="refPlus">＋</button><button class="soft" id="refFit">พอดีจอ</button></div><div id="satSheet" tabindex="0" role="region" aria-label="แผ่นสูตร เลื่อนเพื่อดูส่วนที่ขยาย"><img id="satImage" src="sat-math-reference.png" alt="SAT Math Reference Sheet — พื้นที่และเส้นรอบวง สามเหลี่ยมมุมฉากและมุมพิเศษ ปริมาตรรูปทรงสามมิติ เรเดียนและผลรวมมุม"></div>');
+ const pane=el('satSheet'),img=el('satImage');
+ let zoom=100;
+ function scale(next){
+  const factor=next/zoom,x=pane.scrollLeft+pane.clientWidth/2,y=pane.scrollTop+pane.clientHeight/2;
+  zoom=next;img.style.width=zoom+'%';el('refScale').textContent=zoom+'%';
+  el('refMinus').disabled=zoom===100;el('refPlus').disabled=zoom===300;
+  pane.scrollLeft=zoom===100?0:x*factor-pane.clientWidth/2;
+  pane.scrollTop=zoom===100?0:y*factor-pane.clientHeight/2;
+ }
+ el('refMinus').onclick=()=>scale(zoom-50);el('refPlus').onclick=()=>scale(zoom+50);el('refFit').onclick=()=>scale(100);
+ scale(100);
+}
 function closeDialog(){if(dialog.open)dialog.close()}
 function modal(title,body){closeDialog();box.innerHTML='<div class="gridhead"><h2 id="modalTitle">'+title+'</h2><button class="iconbtn" data-a="close" aria-label="ปิดหน้าต่าง">✕</button></div>'+body;dialog.setAttribute('aria-labelledby','modalTitle');dialog.showModal()}
 const LEGACY_SECTIONS = sets;
@@ -824,7 +838,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  case 'retry':offerStart(subject,true);break;
  case 'desmos':switchDock(dock.hidden);break;
  case 'calc':calculator();break;case 'key':key(id);break;
- case 'ref':modal('แผ่นสูตร Math','<ul class="ref"><li>เส้นรอบวงกลม &nbsp; C = 2πr</li><li>พื้นที่วงกลม &nbsp; A = πr²</li><li>ความยาวส่วนโค้ง &nbsp; s = (θ / 360°) × 2πr</li><li>พื้นที่สามเหลี่ยม &nbsp; A = ½bh</li><li>ทฤษฎีบทพีทาโกรัส &nbsp; a² + b² = c²</li></ul>');break;
+ case 'ref':if(subject==='math'){satReference();break}modal('แผ่นสูตร Math','<ul class="ref"><li>เส้นรอบวงกลม &nbsp; C = 2πr</li><li>พื้นที่วงกลม &nbsp; A = πr²</li><li>ความยาวส่วนโค้ง &nbsp; s = (θ / 360°) × 2πr</li><li>พื้นที่สามเหลี่ยม &nbsp; A = ½bh</li><li>ทฤษฎีบทพีทาโกรัส &nbsp; a² + b² = c²</li></ul>');break;
  case 'highlight':highlight();break;case 'clearhl':delete s.hl[s.at];selection=null;save();paint();break}
 });
 document.addEventListener('keydown',e=>{if(!dialog.open||!el('calcvalue'))return;const k=({'Enter':'=','=':'=','Backspace':'⌫','Delete':'AC','*':'×','/':'÷','-':'−','+':'+'})[e.key]||(/^[0-9.]$/.test(e.key)?e.key:null);if(k){e.preventDefault();key(k)}});
