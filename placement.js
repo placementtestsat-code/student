@@ -421,8 +421,12 @@ function insights8(r){
  const marks=100*r.score/r.total_questions;
  const sorted=[...r.skills].sort((a,b)=>a.correct/a.total-b.correct/b.total);
  const focus=sorted.find(x=>x.correct*10<7*x.total);
- return {level:marks>=85?'พร้อมต่อยอด':marks>=70?'พื้นฐานดี':marks>=40?'กำลังพัฒนา':'ควรทบทวนพื้นฐาน',
+ return {level:r.level90||(marks>=85?'พร้อมต่อยอด':marks>=70?'พื้นฐานดี':marks>=40?'กำลังพัฒนา':'ควรทบทวนพื้นฐาน'),
  tip:focus?'เริ่มจาก '+focus.name+' โดยทบทวนแนวคิดที่ใช้ ลองทำโจทย์อีก 3 ข้อ แล้วอธิบายวิธีคิดของแต่ละข้อก่อนฝึกจับเวลา':'ลองโจทย์ที่ซับซ้อนขึ้น แล้วฝึกทำแบบจับเวลา ตรวจวิธีคิดซ้ำแม้ในข้อที่ตอบถูก',sorted}
+}
+function criteria90(r){
+ const rules=Array.isArray(r.scale90)?r.scale90:[{"min":0,"label":"ควรทบทวนพื้นฐาน"},{"min":40,"label":"กำลังพัฒนา"},{"min":70,"label":"พื้นฐานดี"},{"min":85,"label":"พร้อมต่อยอด"}];
+ return rules.map(b=>b.min+'% '+b.label).join(' · ');
 }
 function report8(r,a){
  const {level,tip,sorted}=insights8(r),pct=Math.round(1000*r.score/r.total_questions)/10;
@@ -430,11 +434,11 @@ function report8(r,a){
  return `<div class="wrap report8"><div class="heading8"><h1>รายงานผลสอบ</h1><button class="soft" data-a="pdf8">${glyph8('M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5')} ดาวน์โหลด PDF</button></div>
  <section class="score8"><div class="ring8" style="--percent:${pct}%"><strong>${pct}%</strong></div>
  <div><small>${a.expired?'หมดเวลา · ':''}บันทึกคะแนนแล้ว</small><h2>${html(r.title)}</h2>
- <p>${html(student.name)} · ถูก ${r.score} / ${r.total_questions} ข้อ · เว้น ${a.answers.length-answered(a)} ข้อ</p></div><b>${level}</b></section>
+ <p>${html(student.name)} · ถูก ${r.score} / ${r.total_questions} ข้อ · เว้น ${a.answers.length-answered(a)} ข้อ</p></div><b>${html(level)}</b></section>
  <p class="mail8">${glyph8('M2 4h20v16H2zM2 5l10 8L22 5')} <span id="delivery" role="status">${deliveryText(r)}</span> · ${html(signed.email)}</p>
  <div class="details8"><section class="surface"><h2>ผลรายทักษะ</h2>
  ${sorted.map(x=>`<div class="skill8"><div class="statLine"><strong>${html(x.name)}</strong><b>${x.correct} / ${x.total}</b></div><progress max="${x.total}" value="${x.correct}" class="${x.correct*10>=7*x.total?'good':'practice'}"></progress><small>${x.correct*10>=7*x.total?'จุดแข็ง':'ควรฝึกเพิ่ม'}${x.blank?' · เว้น '+x.blank+' ข้อ':''}</small></div>`).join('')}</section>
- <section class="surface"><h2>แผนฝึกของคุณ</h2><p>${html(tip)}</p>${r.course?'<div class="course8">คอร์สแนะนำ<strong>'+html(r.course)+'</strong></div>':''}<p class="muted">เกณฑ์ของชุดทดลองนี้ใช้คะแนนก่อนปัดเศษ ต่ำกว่า 40% ควรทบทวนพื้นฐาน ตั้งแต่ 40% กำลังพัฒนา ตั้งแต่ 70% พื้นฐานดี และตั้งแต่ 85% พร้อมต่อยอด ทักษะที่ตอบถูกตั้งแต่ 70% ถือเป็นจุดแข็ง ผลนี้ใช้วางแผนฝึกเบื้องต้น ไม่ใช่คะแนนมาตรฐานของสนามสอบ</p></section></div>
+ <section class="surface"><h2>แผนฝึกของคุณ</h2><p>${html(tip)}</p>${r.course?'<div class="course8">คอร์สแนะนำ<strong>'+html(r.course)+'</strong></div>':''}<p class="muted">เกณฑ์ขั้นต่ำก่อนปัดเศษ · ${html(criteria90(r))} · ทักษะที่ตอบถูกตั้งแต่ 70% ถือเป็นจุดแข็ง ผลนี้ใช้วางแผนฝึกเบื้องต้น ไม่ใช่คะแนนมาตรฐานของสนามสอบ</p></section></div>
  <div class="actions">${signed.practice&&next?'<button class="btn" data-a="pick" data-id="'+next+'">ทำวิชาถัดไป · '+html(sets[next].title)+'</button>':''}
  <button class="soft" data-a="home">${signed.practice?'เลือกวิชาอื่น':'กลับหน้างานสอบ'}</button>
  ${signed.practice?'<button class="soft" data-a="retry">ลองทำวิชานี้อีกครั้ง</button>':''}</div></div>`
@@ -460,7 +464,7 @@ function pdf8(r){
   label('แผนฝึกของคุณ',80,top+6,34);let line='',y=top+62;c.font='600 26px Tahoma, sans-serif';
   for(const ch of tip){if(c.measureText(line+ch).width>1060){label(line,80,y,26);y+=36;line=''}line+=ch}
   label(line,80,y,26);if(r.course)label('คอร์สแนะนำ  ·  '+r.course,80,top+176,27,'#5942b3');
-  label('ระดับในชุดทดลอง   ·   ต่ำกว่า 40% ทบทวนพื้นฐาน   /   40% กำลังพัฒนา   /   70% พื้นฐานดี   /   85% พร้อมต่อยอด',80,1615,23,'#565370');
+  label('ระดับความสามารถ · '+level+' · ขั้นต่ำ '+(r.scale90?.find(b=>b.label===level)?.min??(r.score*100>=85*r.total_questions?85:r.score*100>=70*r.total_questions?70:r.score*100>=40*r.total_questions?40:0))+'%',80,1615,23,'#565370');
   label('ชุดทดลอง · จุดแข็งตั้งแต่ 70% · ผลนี้ไม่ใช่คะแนนมาตรฐานของสนามสอบ',80,1682,23,'#565370',940);label(String(pages.length+1),1115,1682,23);
   pages.push(bytes(canvas.toDataURL('image/jpeg',.92).split(',')[1]))
  }
