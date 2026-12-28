@@ -172,14 +172,20 @@ document.getElementById('signout').addEventListener('click',logout);
 
 function registrationPage(){
   const levels=['ม.1','ม.2','ม.3','ม.4','ม.5','ม.6','Grade 7','Grade 8','Grade 9','Grade 10','Grade 11','Grade 12','จบมัธยมศึกษาแล้ว','อื่น ๆ'];
-  return '<div class="wrap regWrap"><button class="regBack" data-a="change">← เปลี่ยนวิชาสอบ</button><div class="regBox surface"><section class="hero intro">'+
-    '<div class="heroContent"><span class="eyebrow" lang="en">STEP 02 &nbsp; / &nbsp; REGISTRATION</span><h1>วิชาที่เลือก</h1>'+
+  const subjects=(selectedJob?[chosen]:selections).map(k=>{
+    const s=sets[k],n=selectedJob?selectedJob.total:counts[k];
+    return '<li class="t-'+s.type+'">'+subjectIcon(s)+'<div><strong>'+html(s.title)+'</strong>'+
+      '<small>'+n+' ข้อ · '+minutesFor(k,n)+' นาที</small></div></li>';
+  }).join('');
+  return '<div class="wrap regWrap pickerClean registration108">'+steps107(2)+
+    '<div class="regLayout108"><aside class="chosen108" aria-labelledby="chosenTitle108">'+
+    '<div class="chosenHead108"><h2 id="chosenTitle108">วิชาที่เลือก</h2>'+
+    '<button type="button" class="regBack" data-a="change">← เปลี่ยนวิชาสอบ</button></div>'+
     (selectedJob?'<p>'+html(selectedJob.room+' · '+selectedJob.title)+'</p>':'')+
-    '<ul>'+(selectedJob?[chosen]:selections).map(k=>'<li>'+html(sets[k].title)+' <small>'+(selectedJob?selectedJob.total:counts[k])+' ข้อ · '+minutesFor(k,selectedJob?selectedJob.total:counts[k])+' นาที</small></li>').join('')+'</ul>'+art8+'</div></section>'+
-    '<form id="registration" autocomplete="off"><h2>ลงทะเบียนผู้สอบ</h2>'+
-    '<p class="muted">ลงทะเบียนครั้งเดียว ใช้ข้อมูลนี้ได้ทุกวิชา ระบบจะเริ่มจับเวลาเมื่อคุณกดเริ่มสอบ</p>'+
+    '<ul>'+subjects+'</ul><p class="timing108">ระบบจะเริ่มจับเวลาเมื่อกด “เริ่มสอบ”</p></aside>'+
+    '<form id="registration" autocomplete="off" aria-labelledby="regTitle108"><h2 id="regTitle108">ข้อมูลผู้สอบ</h2>'+
     '<fieldset class="regFields"><legend class="srOnly">ข้อมูลผู้สอบ</legend>'+
-    '<div class="wide sub96">ข้อมูลผู้สอบ</div><label>ชื่อ<input name="first_name" autocomplete="given-name" required maxlength="80" placeholder="ชื่อจริง"></label>'+
+    '<label>ชื่อ<input name="first_name" autocomplete="given-name" required maxlength="80" placeholder="ชื่อจริง"></label>'+
     '<label>นามสกุล<input name="last_name" autocomplete="family-name" required maxlength="80" placeholder="นามสกุล"></label>'+
     '<label class="wide">โรงเรียน<input name="school" required maxlength="160" placeholder="ชื่อโรงเรียนหรือสถาบัน"></label>'+
     '<label>ระดับชั้น<select name="grade_level" required><option value="" disabled selected>เลือกระดับชั้น</option>'+
@@ -710,29 +716,6 @@ function assignedHome(){
 
 const glyph8=(p,w=17)=>'<svg aria-hidden="true" width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+p+'"/></svg>';
 const clock8=glyph8('M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2'),paper8=glyph8('M6 3h9l4 4v14H5V3h1M9 10h6M9 14h6M9 18h3'),arrow8=glyph8('M4 12h16m-6-6 6 6-6 6',19);
-const art8=`<svg class="art8" viewBox="0 0 480 250" fill="none" aria-hidden="true">
-<defs>
-<linearGradient id="wing96" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#aed2ed"/></linearGradient>
-<linearGradient id="tail96"><stop stop-color="#423177" stop-opacity="0"/><stop offset="1" stop-color="#f2a7a6"/></linearGradient>
-<linearGradient id="blue96"><stop stop-color="#4686bc" stop-opacity="0"/><stop offset="1" stop-color="#99d6ff"/></linearGradient>
-<pattern id="grid96" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#ffffff" opacity=".22"/></pattern>
-<path id="spark96" d="M0-14Q1-1 13 0 1 1 0 14-1 1-13 0-1-1 0-14Z"/>
-</defs>
-<path fill="url(#grid96)" d="M45 9h423v236H45z"/>
-<circle cx="300" cy="126" r="113" fill="#f5c9cc" opacity=".12"/><circle cx="300" cy="126" r="139" stroke="#fff" opacity=".16"/>
-<ellipse cx="268" cy="135" rx="208" ry="71" transform="rotate(-22 268 135)" stroke="#f5c9cc" stroke-width="1.4" stroke-dasharray="4 6" opacity=".66"/>
-<path d="M-40 233Q74 280 236 132Q109 298-40 270Z" fill="url(#blue96)"/><path d="M0 218Q104 237 236 132Q113 263 0 245Z" fill="url(#tail96)"/>
-<path d="M108 228Q159 209 229 151" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-<g transform="translate(6 -7)">
-<path d="M139 118 404 43 291 214 246 174 210 194 203 143Z" fill="#47050b" opacity=".22" transform="translate(4 8)"/>
-<path d="M139 118 404 43 206 146Z" fill="url(#wing96)"/><path d="M206 146 404 43 231 160 210 194Z" fill="#4686bc"/><path d="M210 194 231 160 265 170Z" fill="#18639c"/>
-<path d="M227 150 404 43 291 214Z" fill="url(#wing96)"/><path d="M227 150 404 43 283 134Z" fill="white" opacity=".75"/>
-<path d="m291 214 4-10 109-161" stroke="#aed2ed" stroke-width="2"/><path d="m304 170 25-34-39 20Z" fill="#ad2931"/>
-</g>
-<g fill="#ffffff"><use href="#spark96" x="134" y="62"/><use href="#spark96" x="387" y="170"/></g>
-<g fill="white"><use href="#spark96" transform="translate(217 28) scale(.58)"/><use href="#spark96" transform="translate(65 153) scale(.67)"/><use href="#spark96" transform="translate(344 212) scale(.65)"/></g>
-<circle cx="105" cy="213" r="5" fill="#f2a7a6"/><circle cx="432" cy="121" r="8" fill="#99d6ff"/><circle cx="162" cy="41" r="4" fill="#f2a7a6"/>
-</svg>`;
 const familyArt100={
  SAT:'<g transform="rotate(-9 40 40)"><rect x="20" y="13" width="39" height="53" rx="5" fill="white"/><path d="M28 24h22M28 32h12M28 43h6m-3-3v6m9-4h8m-8 4h8M28 55h15"/><path d="m43 58 2-10 19-23 7 6-19 23Z" fill="#a5d4f2" stroke="#18639c"/><path d="m61 29 7 6m-23 13 7 6" stroke="#18639c"/></g>',
  'CU-ATS':'<g transform="rotate(-12 40 40)"><path d="M31 15h18M34 16v18L16 59q-3 7 5 7h38q8 0 5-7L46 34V16" fill="white"/><path d="M27 48q7-5 14 0t12 0l9 13q1 3-4 3H22q-4 0-3-3Z" fill="#98cdea" stroke="none"/><path d="M28 47q6-4 13 0t11 0M36 27h5" stroke="#18639c"/><circle cx="37" cy="56" r="2" fill="#18639c" stroke="none"/><circle cx="47" cy="59" r="2" fill="white" stroke="none"/></g><circle cx="56" cy="23" r="5" fill="white"/><circle cx="63" cy="36" r="3"/>',
@@ -843,11 +826,11 @@ const rocket107=`<svg class="launchArt" viewBox="0 0 360 176" aria-hidden="true"
 <use href="#spark107" x="130" y="57"/><use href="#spark107" x="305" y="118"/><use href="#spark107" x="195" y="22"/>
 <g fill="#ffd8cb"><circle cx="100" cy="102" r="2"/><circle cx="327" cy="47" r="2.5"/><circle cx="175" cy="73" r="2"/><circle cx="235" cy="146" r="3"/><circle cx="66" cy="75" r="1.5"/></g>
 </svg>`;
-function steps107(){
- const steps=['เลือกวิชา',student?'เตรียมสอบ':'ลงทะเบียน','ทำข้อสอบ','รับผล'];
+function steps107(current=1){
+ const steps=['เลือกวิชา',student&&current===1?'เตรียมสอบ':'ลงทะเบียน','ทำข้อสอบ','รับผล'];
  return `<header class="launch107">
-   <h1 tabindex="-1">เลือกประเภทการสอบ</h1>
-   <ol aria-label="ขั้นตอนการสอบ">${steps.map((s,i)=>'<li'+(i?'':' aria-current="step"')+'><b>'+(i+1)+'</b>'+s+'</li>').join('')}</ol>
+   <h1 tabindex="-1">${current===2?'ลงทะเบียนผู้สอบ':'เลือกประเภทการสอบ'}</h1>
+   <ol aria-label="ขั้นตอนการสอบ">${steps.map((s,i)=>'<li'+(i+1===current?' aria-current="step"':'')+'><b>'+(i+1)+'</b>'+s+'</li>').join('')}</ol>
    ${rocket107}
  </header>`;
 }
@@ -886,16 +869,19 @@ const subjectArt102={
  biology:familyArt100.TBAT,
  science:'<path d="M45 24a20 20 0 1 1-10 35l6-7a11 11 0 1 0 4-20Z" fill="#a5d4f2" stroke="#18639c"/><path d="M22 65h41M44 62v3M15 47h27" stroke-width="4"/><g transform="rotate(32 36 27)"><path d="M32 16V9h8v7M30 9h12M33 37v6h6v-6" stroke="#18639c"/><rect x="29" y="16" width="14" height="21" rx="2" fill="white"/></g><circle cx="45" cy="27" r="5" fill="white" stroke="#18639c"/>'
 };
+function subjectIcon(s){
+ const art=subjectArt102[s.type]||familyArt100[s.family];
+ return `<svg class="art102" aria-hidden="true" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+ <circle cx="40" cy="40" r="37" fill="var(--tint)" stroke="none"/>${art}
+ </svg>`;
+}
 function subjectButton(id){
  const s=sets[id],a=data[id],n=a?.edition?.items?.length||counts[id],ready=n||a,sel=selections.includes(id)&&!student;
  const status=a?.receipt?'ดูผล '+a.receipt.score+'/'+a.receipt.total_questions:a?.done?'ตรวจการส่ง':a?'ทำต่อ':!ready?(bankStatus==='loading'?'กำลังโหลด…':'ยังไม่เปิดสอบ'):'';
  const time=n?minutesFor(id,n):0;
- const art=subjectArt102[s.type]||familyArt100[s.family];
  const detail=n?`<small class="meta102"><span>${n} ข้อ</span><span>${time} นาที</span></small>`:'';
  return `<button class="subject102 t-${s.type}" data-a="pick" ${student?'':'aria-pressed="'+sel+'"'} data-id="${id}" aria-label="${s.title} ${status||n+' ข้อ '+time+' นาที'}" ${ready?'':'disabled'}>
- <svg class="art102" aria-hidden="true" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
- <circle cx="40" cy="40" r="37" fill="var(--tint)" stroke="none"/>${art}
- </svg>
+ ${subjectIcon(s)}
  <strong>${(s.part||s.title).replace('Reading and Writing','Reading &amp; Writing')}</strong>
  ${detail}${status?'<small class="status102">'+status+'</small>':''}
  <span class="corner102" aria-hidden="true">${student?arrow8:sel?glyph8('M5 12l5 5L19 7'):''}</span></button>`
