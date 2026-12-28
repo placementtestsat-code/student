@@ -185,11 +185,11 @@ function registrationPage(){
     '<label>ระดับชั้น<select name="grade_level" required><option value="" disabled selected>เลือกระดับชั้น</option>'+
     levels.map(v=>'<option>'+v+'</option>').join('')+'</select></label>'+
     '<label>ชื่อเล่น<input name="nickname" required maxlength="80"></label>'+
-    '<label class="wide">เบอร์โทรศัพท์<input name="phone" type="tel" maxlength="30"></label>'+
+    '<div class="wide"><label for="regPhone">เบอร์โทรศัพท์</label><input id="regPhone" name="phone" type="tel" required autocomplete="tel" maxlength="30" pattern=".*[0-9๐-๙].*" aria-describedby="phoneError"><small id="phoneError" role="alert"></small></div>'+
     '<label class="wide">เป้าหมายการเรียน <span>(ไม่บังคับ)</span><input name="goal" maxlength="180" placeholder="เช่น เตรียมสมัครคณะวิศวกรรมศาสตร์"></label>'+
     '<div class="wide sub96">ช่องทางรับผลสอบ</div><label>อีเมลรับคะแนน<input name="email" autocomplete="email" required type="email" maxlength="254" placeholder="name@example.com" autocapitalize="none" spellcheck="false"></label>'+
     '<label>กรอกอีเมลซ้ำ<input name="email_again" required type="email" maxlength="254" autocapitalize="none" spellcheck="false"></label>'+
-    '</fieldset><p class="regHelp">'+(selectedJob?'ใช้อีเมลที่ทีมวิชาการระบุในงานนี้เท่านั้น ':'')+'ใช้เฉพาะอีเมลของคุณ ระบบส่งคะแนนและคอร์สแนะนำไปยังที่อยู่ที่กรอกโดยไม่ใช้ OTP เมื่อใช้เครื่องร่วมกัน โปรดกดจบการใช้งานหลังสอบ</p><details class="privacy95"><summary>ข้อมูลส่วนบุคคลและการขอแก้ไขหรือลบข้อมูล</summary><p>ทีมวิชาการ Ignite ใช้ชื่อ โรงเรียน ระดับชั้น อีเมล คำตอบ และคะแนนเพื่อลงทะเบียน ตรวจข้อสอบ วางแผนการเรียน แนะนำคอร์ส และจัดทำสถิติ เบอร์โทรและเป้าหมายการเรียนเป็นข้อมูลสมัครใจ</p><p>ข้อมูลบันทึกใน Supabase และส่งสำเนาคะแนนให้ทีมวิชาการผ่าน Google Sheets มีการสำรองข้อมูลเพื่อกู้คืนระบบ ผู้ดูแลและทีมวิชาการที่ได้รับสิทธิ์สามารถดูรายงานและส่งออก Excel ได้ อีเมลส่งผ่าน Gmail หากระบุอีเมลผิด ผู้อื่นอาจได้รับผลของคุณ</p><p>หากต้องการสอบถามระยะเวลาเก็บข้อมูล ขอเข้าถึง แก้ไข หรือลบข้อมูล โปรดติดต่อ placementtestsat@gmail.com พร้อมรหัสผู้สอบ โดยไม่ส่งรหัสผ่าน หากยังไม่บรรลุนิติภาวะ โปรดอ่านร่วมกับผู้ปกครองก่อนลงทะเบียน</p></details><label class="accept95"><input type="checkbox" name="ack95" required> ฉันได้อ่านข้อมูลข้างต้นและตรวจสอบอีเมลรับผลแล้ว</label>'+
+    '</fieldset><p class="regHelp">'+(selectedJob?'ใช้อีเมลที่ทีมวิชาการระบุในงานนี้เท่านั้น ':'')+'ใช้เฉพาะอีเมลของคุณ ระบบส่งคะแนนและคอร์สแนะนำไปยังที่อยู่ที่กรอกโดยไม่ใช้ OTP เมื่อใช้เครื่องร่วมกัน โปรดกดจบการใช้งานหลังสอบ</p><details class="privacy95"><summary>ข้อมูลส่วนบุคคลและการขอแก้ไขหรือลบข้อมูล</summary><p>ทีมวิชาการ Ignite ใช้ชื่อ โรงเรียน ระดับชั้น อีเมล คำตอบ และคะแนนเพื่อลงทะเบียน ตรวจข้อสอบ วางแผนการเรียน แนะนำคอร์ส และจัดทำสถิติ การลงทะเบียนต้องระบุเบอร์โทรศัพท์ ส่วนเป้าหมายการเรียนเลือกกรอกได้</p><p>ข้อมูลบันทึกใน Supabase และส่งสำเนาคะแนนให้ทีมวิชาการผ่าน Google Sheets มีการสำรองข้อมูลเพื่อกู้คืนระบบ ผู้ดูแลและทีมวิชาการที่ได้รับสิทธิ์สามารถดูรายงานและส่งออก Excel ได้ อีเมลส่งผ่าน Gmail หากระบุอีเมลผิด ผู้อื่นอาจได้รับผลของคุณ</p><p>หากต้องการสอบถามระยะเวลาเก็บข้อมูล ขอเข้าถึง แก้ไข หรือลบข้อมูล โปรดติดต่อ placementtestsat@gmail.com พร้อมรหัสผู้สอบ โดยไม่ส่งรหัสผ่าน หากยังไม่บรรลุนิติภาวะ โปรดอ่านร่วมกับผู้ปกครองก่อนลงทะเบียน</p></details><label class="accept95"><input type="checkbox" name="ack95" required> ฉันได้อ่านข้อมูลข้างต้นและตรวจสอบอีเมลรับผลแล้ว</label>'+
     '<p id="regError" role="alert"></p><button type="submit" class="btn">ลงทะเบียนและไปหน้าก่อนสอบ</button></form></div></div>';
 }
 function studentBar(){
@@ -200,6 +200,22 @@ function studentBar(){
 function studentLabel(){
   return student?' · '+html(student.code):' · รอบสอบเดิม';
 }
+function phoneHint(value){
+ return value.trim()?'กรุณาระบุเบอร์โทรศัพท์เป็นตัวเลข':'กรุณากรอกเบอร์โทรศัพท์';
+}
+function setupPhoneValidation(form){
+ const field=form.elements.phone,feedback=el('phoneError');
+ function showProblem(){
+   feedback.textContent=phoneHint(field.value);
+   field.setAttribute('aria-invalid','true');
+ }
+ field.addEventListener('invalid',showProblem);
+ field.addEventListener('input',()=>{
+   if(!feedback.textContent)return;
+   if(field.validity.valid){feedback.textContent='';field.removeAttribute('aria-invalid')}
+   else showProblem();
+ });
+}
 async function registerStudent(form){
   if(registering||student||view!=='register')return;
   const error=el('regError'),submit=form.querySelector('button'),fields=form.querySelector('fieldset');
@@ -208,7 +224,8 @@ async function registerStudent(form){
   const body={p_student_code:''}; // The server assigns a student code.
   for(const name of ['first_name','last_name','school','grade_level','email','email_again','nickname','phone','goal']){
     const field=form.elements[name],value=field.value.trim();
-    if((!['phone','goal'].includes(name)&&!value)||(name==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))){
+    if(name==='phone'&&!/[0-9๐-๙]/.test(value)){error.textContent=phoneHint(value);field.focus();return}
+    if((name!=='goal'&&!value)||(name==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))){
       error.textContent=name==='email'?'กรุณากรอกอีเมลให้ครบ เช่น name@example.com':'กรุณากรอกข้อมูลให้ครบ';
       field.focus();return;
     }
@@ -584,7 +601,7 @@ function paint(){
     view='result';
   }
   IgnitePlacement.destroy();
-  if(view==='register'){app.innerHTML=registrationPage();artGraph();return;}
+  if(view==='register'){app.innerHTML=registrationPage();setupPhoneValidation(el('registration'));artGraph();return;}
   checkTime();
   if(view==='exam' && state().done) view='result';
   const scroll96=app.querySelector('.tabs8')?.scrollLeft||0;
