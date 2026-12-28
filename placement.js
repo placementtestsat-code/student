@@ -746,8 +746,8 @@ const familyArt100={
 function familyCard100(f,i){
  const soon=f==='IELTS',locked=student&&filterFamily&&filterFamily!==f;
  const n=Object.values(sets).filter(s=>s.family===f).length;
- const label=soon?'เร็ว ๆ นี้':filterFamily===f&&!student&&selections.length?'เลือกแล้ว '+selections.length+' วิชา':n+' วิชา';
- return `<button class="family100" data-a="family" aria-label="${f}" aria-describedby="count100-${i}" aria-pressed="${filterFamily===f}" data-id="${f}" ${soon||locked?'disabled':''}>
+ const label=soon?'เร็ว ๆ นี้':n+' วิชา';
+ return `<button class="family100" aria-controls="subjectPanel" data-a="family" aria-label="${f}" aria-describedby="count100-${i}" aria-pressed="${filterFamily===f}" data-id="${f}" ${soon||locked?'disabled':''}>
  <svg aria-hidden="true" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
  <circle class="halo100" cx="40" cy="40" r="37" stroke="none"/>${familyArt100[f]}
  </svg><span>${f}<small id="count100-${i}">${label}</small></span>
@@ -770,13 +770,18 @@ function renderPicker(f){
  subjectPage=!!f;
  if(f)filterFamily=f;
  else if(!student&&!selections.length)filterFamily='';
- go('home');
- app.querySelector('.landing8 h1')?.focus({preventScroll:true});
+ closeDialog();
+ paint();
+ const active=app.querySelector('.types97 [aria-pressed=true]');
+ if(active)active.focus({preventScroll:true});
+ if(!f)window.scrollTo(0,0);
 }
 function openSubjects(f){
- if(!validFamily(f)||!signed.practice||view!=='home'||subjectPage)return;
+ if(!validFamily(f)||!signed.practice||view!=='home'||(subjectPage&&filterFamily===f))return;
  if((student||selections.length)&&filterFamily&&filterFamily!==f)return;
- history.pushState({igniteSubjects:f},'',pickerURL(f));
+ if(subjectPage){
+   history.replaceState(history.state?.igniteSubjects?{igniteSubjects:f}:null,'',pickerURL(f));
+ }else history.pushState({igniteSubjects:f},'',pickerURL(f));
  renderPicker(f);
 }
 function backToTypes(){
@@ -814,30 +819,61 @@ function pickerActions(total){
    <button class="btn" data-a="proceed" ${count?'':'disabled'}>ลงทะเบียนต่อ ${arrow8}</button>
  </aside>`;
 }
+const rocket107=`<svg class="launchArt" viewBox="0 0 360 176" aria-hidden="true" fill="none">
+<defs>
+ <linearGradient id="shell107" x1=".2" y1="0" x2=".9" y2="1"><stop stop-color="#fff"/><stop offset=".54" stop-color="#f7fbff"/><stop offset="1" stop-color="#8dc3eb"/></linearGradient>
+ <linearGradient id="trail107"><stop stop-color="#fb7584" stop-opacity="0"/><stop offset=".88" stop-color="#ff9573"/><stop offset="1" stop-color="#fff0bd"/></linearGradient>
+ <linearGradient id="fin107" x2="1" y2="1"><stop stop-color="#45a5db"/><stop offset="1" stop-color="#0b437c"/></linearGradient>
+ <path id="spark107" d="M0-8Q1-1 7 0Q1 1 0 8Q-1 1-7 0Q-1-1 0-8" fill="white"/>
+</defs>
+<circle cx="240" cy="83" r="123" fill="white" fill-opacity=".045"/><circle cx="240" cy="83" r="92" stroke="white" stroke-opacity=".13"/>
+<ellipse cx="218" cy="96" rx="174" ry="51" transform="rotate(-20 218 96)" stroke="#fff" stroke-opacity=".4" stroke-dasharray="3 6"/>
+<path d="M2 174Q109 172 191 106" stroke="url(#trail107)" stroke-width="10" stroke-linecap="round"/>
+<path d="M59 182Q136 162 193 108" stroke="#ffad92" stroke-width="2" opacity=".65"/>
+<path d="M52 150Q115 144 178 107" stroke="#ffd6c9" stroke-width="1.5" opacity=".65"/>
+<g transform="translate(232 80) rotate(57)">
+ <path d="M-9 49Q-14 68 0 91Q14 68 9 49Z" fill="#ff9763"/><path d="M-5 49Q-8 65 0 77Q8 65 5 49Z" fill="#fff3c5"/>
+ <path d="M-13 35-16 53H16L13 35Z" fill="#113b62"/><path d="M-19 39h38v6h-38z" fill="#da4755"/>
+ <path d="M-19 3Q-43 15-42 52L-18 34ZM19 3Q43 15 42 52L18 34Z" fill="url(#fin107)" stroke="#94d6fa" stroke-width="1"/>
+ <path d="M0-68C-26-39-32 7-19 39H19C32 7 26-39 0-68Z" fill="url(#shell107)"/>
+ <path d="M0-68Q-12-54-18-34Q0-39 18-34Q12-54 0-68Z" fill="#ef5964"/>
+ <circle cy="-8" r="16" fill="#fff"/><circle cy="-8" r="13.5" fill="#113b62"/><circle cy="-8" r="10" fill="#3198d1"/><path d="M-6-9Q-5-14 0-14" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+ <path d="M0 14Q-8 29 0 52Q8 29 0 14Z" fill="#18639c"/>
+</g>
+<use href="#spark107" x="130" y="57"/><use href="#spark107" x="305" y="118"/><use href="#spark107" x="195" y="22"/>
+<g fill="#ffd8cb"><circle cx="100" cy="102" r="2"/><circle cx="327" cy="47" r="2.5"/><circle cx="175" cy="73" r="2"/><circle cx="235" cy="146" r="3"/><circle cx="66" cy="75" r="1.5"/></g>
+</svg>`;
+function steps107(){
+ const steps=['เลือกวิชา',student?'เตรียมสอบ':'ลงทะเบียน','ทำข้อสอบ','รับผล'];
+ return `<header class="launch107">
+   <h1 tabindex="-1">เลือกประเภทการสอบ</h1>
+   <ol aria-label="ขั้นตอนการสอบ">${steps.map((s,i)=>'<li'+(i?'':' aria-current="step"')+'><b>'+(i+1)+'</b>'+s+'</li>').join('')}</ol>
+   ${rocket107}
+ </header>`;
+}
 function home(){
  if(!signed.practice)return assignedHome();
  const families=['SAT','CU-ATS','CU-AAT','TBAT','ACT','UCAT','AKAT','IELTS'];
  const ids=Object.keys(sets).filter(id=>sets[id].family===filterFamily);
  const total=selections.reduce((n,k)=>n+(counts[k]?minutesFor(k,counts[k]):0),0);
  const pending=Object.keys(data).filter(k=>sets[k]&&!data[k].receipt);
- const intro=subjectPage
-  ?(student?'เลือกวิชาเพื่อเริ่มสอบ ทำต่อ หรือดูผลสอบ':ids.length>1?'เลือกได้หลายวิชา':'แตะการ์ดเพื่อเลือกวิชา')
-  :(student?'เลือกประเภทที่ลงทะเบียนไว้เพื่อทำข้อสอบหรือดูผล':'ลงทะเบียนครั้งเดียว สอบได้หลายวิชา');
- const title=subjectPage?'เลือกวิชาสอบ <span>'+html(filterFamily)+'</span>':'เลือกประเภทการสอบ';
- return `<div class="wrap landing8 pickerClean${subjectPage?' subpage103':''}" ${subjectPage?'data-count="'+ids.length+'"':''}>
+ const visible=subjectPage&&ids.length;
+ return `<div class="wrap landing8 pickerClean" data-count="${ids.length}">
  ${student?studentBar():''}
- ${subjectPage?'<button type="button" class="back103" data-a="types103" aria-label="กลับไปเลือกประเภทการสอบ">'+glyph8('M20 12H4m6-6-6 6 6 6',18)+' เปลี่ยนประเภทสอบ</button>':''}
- <header class="pickerTitle"><h1 tabindex="-1">${title}</h1><p>${intro}</p></header>
+ ${steps107()}
+ <nav class="rail107" aria-label="เลือกประเภทการสอบ">
+   <div class="types97" aria-label="ประเภทการสอบ" role="group">${families.map(familyCard100).join('')}</div>
+ </nav>
+ ${student?'<p class="locked107">หากต้องการเปลี่ยนประเภทสอบ ให้จบการใช้งานแล้วลงทะเบียนใหม่</p>':''}
  ${pending.length?'<div class="pending8">'+pending.map(k=>'<button class="soft" data-a="open" data-id="'+k+'">'+sets[k].title+' · '+(data[k].done?'ตรวจการส่ง':'ทำต่อข้อ '+(data[k].at+1))+' →</button>').join('')+'</div>':''}
- ${!subjectPage?`
- <div class="types97" aria-label="ประเภทการสอบ" role="group">${families.map(familyCard100).join('')}</div>
- ${student?'<p class="pickerNote">หากต้องการเปลี่ยนประเภทสอบ ให้จบการใช้งานแล้วลงทะเบียนใหม่</p>':''}
- `:`
+ <section class="detail107" id="subjectPanel" aria-label="เลือกวิชาย่อย">
+ ${!visible?`<div class="empty107" role="status">${glyph8('M12 20V4m-6 6 6-6 6 6',20)}${selections.length?'เลือก '+html(filterFamily)+' เพื่อดู '+selections.length+' วิชาที่เลือกไว้':'เลือกประเภทการสอบด้านบนเพื่อดูวิชาย่อย'}</div>`:`
+ <div class="subjectTitle107"><h2 aria-live="polite">เลือกวิชา <span>${html(filterFamily)}</span></h2>${!student&&ids.length>1?'<small>เลือกได้หลายวิชา</small>':''}</div>
  ${bankStatus==='error'?'<div class="bankNotice" role="alert">โหลดวิชาไม่สำเร็จ <button class="soft" data-a="refresh">ลองอีกครั้ง</button></div>':''}
  <div class="subjects102" role="group" aria-label="วิชา ${html(filterFamily)}">${ids.map(subjectButton).join('')}</div>
  ${student?'':pickerActions(total)}
  <p class="pickerNote"><span>ข้อสอบตัวอย่างสำหรับแนะนำคอร์สเรียน</span> <span>คะแนนนี้ไม่ใช่ผลสอบทางการ</span></p>`}
- </div>`;
+ </section></div>`;
 }
 function list96(){
  modal('วิชาที่เลือก · '+selections.length,selections.map(k=>'<div class="pick96"><div><strong>'+html(sets[k].title)+'</strong><small>'+counts[k]+' ข้อ · '+minutesFor(k,counts[k])+' นาที</small></div><button data-a="remove96" data-id="'+k+'" aria-label="นำ '+html(sets[k].title)+' ออก">นำออก</button></div>').join('')+'<div class="actions"><button class="soft" data-a="reset8">ล้างทั้งหมด</button><button class="btn" data-a="proceed">ลงทะเบียนต่อ</button></div>');
@@ -934,7 +970,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  switch(a){
  case 'pick':if(!filterFamily||sets[id]?.family!==filterFamily)break;if(student){choose(id)}else{selections=selections.includes(id)?selections.filter(x=>x!==id):[...selections,id];paint();document.querySelector('[data-id="'+id+'"][data-a="pick"]')?.focus({preventScroll:true})}break;
  case 'proceed':if(selections.length)choose(selections[0]);break;
- case 'types103':backToTypes();break;
  case 'family':
  if(signed.practice){
    if(!Object.values(sets).some(s=>s.family===id)||student&&filterFamily&&filterFamily!==id)break;
