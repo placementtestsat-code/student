@@ -186,7 +186,7 @@ function registrationPage(){
     '<label class="wide">เป้าหมายการเรียน <span>(ไม่บังคับ)</span><input name="goal" maxlength="180" placeholder="เช่น เตรียมสมัครคณะวิศวกรรมศาสตร์"></label>'+
     '<label>อีเมลรับคะแนน<input name="email" required type="email" maxlength="254" placeholder="name@example.com" autocapitalize="none" spellcheck="false"></label>'+
     '<label>กรอกอีเมลซ้ำ<input name="email_again" required type="email" maxlength="254" autocapitalize="none" spellcheck="false"></label>'+
-    '</fieldset><p class="regHelp">'+(selectedJob?'ใช้อีเมลที่ทีมวิชาการระบุในงานนี้เท่านั้น ':'')+'ระบบทดลองนี้บันทึกข้อมูลและคะแนนใน Supabase และซิงก์ผลไปยัง Google Sheets สำหรับทีมวิชาการ เมื่อส่งคำตอบ ระบบจะส่งผลจริงไปยังอีเมลที่กรอกโดยไม่ใช้ OTP โปรดใช้อีเมลของคุณเองและตรวจให้ถูกต้อง หากใช้เครื่องร่วมกัน ให้กดจบการใช้งานหลังสอบ</p>'+
+    '</fieldset><p class="regHelp">'+(selectedJob?'ใช้อีเมลที่ทีมวิชาการระบุในงานนี้เท่านั้น ':'')+'ใช้เฉพาะอีเมลของคุณ ระบบส่งคะแนนและคอร์สแนะนำไปยังที่อยู่ที่กรอกโดยไม่ใช้ OTP เมื่อใช้เครื่องร่วมกัน โปรดกดจบการใช้งานหลังสอบ</p><details class="privacy95"><summary>ข้อมูลส่วนบุคคลและการขอแก้ไขหรือลบข้อมูล</summary><p>ทีมวิชาการ Ignite ใช้ชื่อ โรงเรียน ระดับชั้น อีเมล คำตอบ และคะแนนเพื่อลงทะเบียน ตรวจข้อสอบ วางแผนการเรียน แนะนำคอร์ส และจัดทำสถิติ เบอร์โทรและเป้าหมายการเรียนเป็นข้อมูลสมัครใจ</p><p>ข้อมูลบันทึกใน Supabase และส่งสำเนาคะแนนให้ทีมวิชาการผ่าน Google Sheets มีการสำรองข้อมูลเพื่อกู้คืนระบบ ผู้ดูแลและทีมวิชาการที่ได้รับสิทธิ์สามารถดูรายงานและส่งออก Excel ได้ อีเมลส่งผ่าน Gmail หากระบุอีเมลผิด ผู้อื่นอาจได้รับผลของคุณ</p><p>หากต้องการสอบถามระยะเวลาเก็บข้อมูล ขอเข้าถึง แก้ไข หรือลบข้อมูล โปรดติดต่อ placementtestsat@gmail.com พร้อมรหัสผู้สอบ โดยไม่ส่งรหัสผ่าน หากยังไม่บรรลุนิติภาวะ โปรดอ่านร่วมกับผู้ปกครองก่อนลงทะเบียน</p></details><label class="accept95"><input type="checkbox" name="ack95" required> ฉันได้อ่านข้อมูลข้างต้นและตรวจสอบอีเมลรับผลแล้ว</label>'+
     '<p id="regError" role="alert"></p><button type="submit" class="btn">ลงทะเบียนและไปหน้าก่อนสอบ</button></form></div></div>';
 }
 function studentBar(){
@@ -201,6 +201,7 @@ async function registerStudent(form){
   if(registering||student||view!=='register')return;
   const error=el('regError'),submit=form.querySelector('button'),fields=form.querySelector('fieldset');
   error.textContent='';
+  if(!form.elements.ack95.checked){error.textContent='โปรดตรวจสอบอีเมลและอ่านข้อมูลก่อนลงทะเบียน';return}
   const body={};
   for(const name of ['first_name','last_name','school','grade_level','email','email_again','student_code','nickname','phone','goal']){
     const field=form.elements[name],value=field.value.trim();
@@ -416,12 +417,16 @@ function resumeSubmissions() {
 }
 
 function deliveryText(r){
- return ({sent:'ส่งรายงานทางอีเมลแล้ว',queued:'รอคิวส่งรายงานทางอีเมล',processing:'กำลังส่งรายงาน',failed:'ส่งอีเมลไม่สำเร็จ โปรดติดต่อผู้ดูแล',limited:'ถึงขีดจำกัดการส่งรายงานทางอีเมลแล้ว'})[r.delivery]||'บันทึกแล้ว';
+ return ({sent:'ส่งรายงานทางอีเมลแล้ว',queued:'รอคิวส่งอีเมล อาจใช้เวลาหลายนาทีหรือถึงรอบโควตาถัดไป ดาวน์โหลด PDF ได้ทันที',processing:'กำลังส่งรายงาน',failed:'ส่งอีเมลไม่สำเร็จ โปรดติดต่อผู้ดูแล',limited:'ถึงขีดจำกัดการส่งรายงานทางอีเมลแล้ว'})[r.delivery]||'บันทึกแล้ว';
 }
+const checks95=new WeakMap();
 setInterval(async()=>{
  if(document.hidden||view!=='result')return;
  const r=state()?.receipt;
  if(!r||!['processing','queued'].includes(r.delivery))return;
+ const v=checks95.get(r)||{i:0,next:Date.now()+30000};checks95.set(r,v);
+ if(v.i>=6||Date.now()<v.next)return;
+ v.next=Date.now()+[60000,120000,180000,300000,300000,300000][v.i++];
  try{const res=await accountFetch('/api/delivery?id='+encodeURIComponent(r.id));if(!res.ok)return;
  const p=await res.json();if(p.delivery&&view==='result'&&r===state()?.receipt){r.delivery=p.delivery;save();el('delivery').textContent=deliveryText(r)}}catch{}
 },20000);
